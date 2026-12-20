@@ -4,10 +4,11 @@ import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { Heart, ShoppingBag, Eye, Plus, Minus } from 'lucide-react';
+import { Heart, ShoppingBag, Eye, Plus, Minus, Share2 } from 'lucide-react';
 import { formatPrice } from '@/utils/formatPrice';
 import { getProductColors, getProductSizes, getProductAvailableSizes, isProductSizeAvailable } from '@/utils/productOptions';
 import { STORE_CONFIG } from '@/data/constants';
+import { useStore } from '@/context/StoreContext';
 
 export const ProductCardComponent = ({
   product,
@@ -20,10 +21,13 @@ export const ProductCardComponent = ({
   onUpdateSize,
   onToggleFavorite,
   onQuickView,
+  onShare,
   onWhatsAppInquiry,
   onNotify,
+  isAboveFold = false,
 }) => {
   const router = useRouter();
+  const store = useStore();
   const [isHovered, setIsHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
   // Extract colors and sizes
@@ -59,11 +63,7 @@ export const ProductCardComponent = ({
     (typeof product.stockCount === 'number' && product.stockCount <= 0);
 
   const handleCardClick = (e) => {
-    if (onQuickView) {
-      onQuickView(product);
-    } else {
-      router.push(`/product/${product.id}`);
-    }
+    router.push(`/product/${encodeURIComponent(product.id)}`);
   };
 
   const handleFavoriteClick = (e) => {
@@ -77,6 +77,15 @@ export const ProductCardComponent = ({
     e.stopPropagation();
     if (onQuickView) {
       onQuickView(product);
+    }
+  };
+
+  const handleShareClick = (e) => {
+    e.stopPropagation();
+    if (onShare) {
+      onShare(product);
+    } else if (store?.openShareModal) {
+      store.openShareModal(product);
     }
   };
 
@@ -190,30 +199,44 @@ export const ProductCardComponent = ({
           </span>
         )}
 
-        {/* Wishlist Heart Icon */}
-        <button
-          type="button"
-          onClick={handleFavoriteClick}
-          className={`absolute top-2 right-2 z-20 w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer shadow-xs ${isFavorite
-            ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200'
-            : 'bg-white/90 backdrop-blur-xs text-[#1D1D1F] hover:text-rose-600 hover:bg-white'
-            }`}
-          aria-label={isFavorite ? 'Remove from wishlist' : 'Save to wishlist'}
-        >
-          <Heart
-            className={`w-4 h-4 transition-colors duration-200 ${isFavorite
-              ? 'fill-rose-600 text-rose-600'
-              : 'fill-none stroke-[1.8]'
+        {/* Top-Right Compact Actions: Wishlist + Share */}
+        <div className="absolute top-2 right-2 z-20 flex flex-col gap-1.5">
+          <button
+            type="button"
+            onClick={handleFavoriteClick}
+            className={`w-8 h-8 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 cursor-pointer shadow-xs ${isFavorite
+              ? 'bg-rose-50 text-rose-600 ring-1 ring-rose-200'
+              : 'bg-white/90 backdrop-blur-xs text-[#1D1D1F] hover:text-rose-600 hover:bg-white'
               }`}
-          />
-        </button>
+            aria-label={isFavorite ? 'Remove from wishlist' : 'Save to wishlist'}
+          >
+            <Heart
+              className={`w-4 h-4 transition-colors duration-200 ${isFavorite
+                ? 'fill-rose-600 text-rose-600'
+                : 'fill-none stroke-[1.8]'
+                }`}
+            />
+          </button>
 
-        {/* Quick View Button (hover action) */}
+          {product?.id && !product?.isDeleted && product?.status !== 'inactive' && product?.status !== 'archived' && (
+            <button
+              type="button"
+              onClick={handleShareClick}
+              className="w-8 h-8 rounded-full flex items-center justify-center bg-white/90 backdrop-blur-xs text-[#1D1D1F] hover:text-black hover:bg-white transition-all duration-200 hover:scale-105 active:scale-90 shadow-xs cursor-pointer"
+              title="Share product"
+              aria-label={`Share ${product.name}`}
+            >
+              <Share2 className="w-3.5 h-3.5 stroke-[1.9]" />
+            </button>
+          )}
+        </div>
+
+        {/* Quick View Button (hover / focus action) */}
         {onQuickView && (
           <button
             type="button"
             onClick={handleQuickViewClick}
-            className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs text-[#1D1D1F] hover:bg-black hover:text-white flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100 shadow-sm cursor-pointer"
+            className="absolute bottom-2 right-2 z-20 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs text-[#1D1D1F] hover:bg-black hover:text-white flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 focus:opacity-100 shadow-sm cursor-pointer"
             title="Quick View"
             aria-label="Quick View"
           >
@@ -234,7 +257,7 @@ export const ProductCardComponent = ({
                 ? 'opacity-0'
                 : 'opacity-100'
                 }`}
-              priority={false}
+              loading={isAboveFold ? 'eager' : undefined}
             />
           ) : (
             <div className="w-full h-full flex items-center justify-center text-xs text-[#86868B]">
@@ -254,7 +277,6 @@ export const ProductCardComponent = ({
                 : 'opacity-0 pointer-events-none'
                 }`}
               loading="lazy"
-              priority={false}
             />
           )}
         </div>
@@ -436,6 +458,7 @@ export const ProductCardComponent = ({
 
 function areProductCardPropsEqual(prevProps, nextProps) {
   if (prevProps.quantity !== nextProps.quantity) return false;
+  if (prevProps.isAboveFold !== nextProps.isAboveFold) return false;
   if (prevProps.isFavorite !== nextProps.isFavorite) return false;
   if (prevProps.selectedSize !== nextProps.selectedSize) return false;
   if (prevProps.selectedColor !== nextProps.selectedColor) return false;

@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import { STORE_CONFIG, NAV_ITEMS } from '@/data/constants';
 import { useAuth } from '@/context/AuthContext';
+import { useStore } from '@/context/StoreContext';
 
 /**
  * Navbar
@@ -30,8 +31,8 @@ import { useAuth } from '@/context/AuthContext';
  * direct WhatsApp support link, and shopping bag counter.
  */
 export const Navbar = ({
-  cartCount: propCartCount = 0,
-  wishlistCount: propWishlistCount = 0,
+  cartCount: propCartCount,
+  wishlistCount: propWishlistCount,
   activeTab = 'home',
   onNavClick,
   onExploreClick,
@@ -42,39 +43,11 @@ export const Navbar = ({
   const router = useRouter();
   const pathname = usePathname();
   const { user: authUser } = useAuth();
+  const store = useStore();
   const currentUser = propUser !== undefined ? propUser : authUser;
 
-  // Fallback counters if rendered on standalone routes without props
-  const [localCartCount, setLocalCartCount] = useState(propCartCount);
-  const [localWishlistCount, setLocalWishlistCount] = useState(propWishlistCount);
-
-  useEffect(() => {
-    setLocalCartCount(propCartCount);
-  }, [propCartCount]);
-
-  useEffect(() => {
-    setLocalWishlistCount(propWishlistCount);
-  }, [propWishlistCount]);
-
-  // Read client-side storage for cart/wishlist count if not passed as prop
-  useEffect(() => {
-    if (propCartCount === 0 && typeof window !== 'undefined') {
-      try {
-        const userId = currentUser?.id || currentUser?._id || currentUser?.email;
-        const savedCart = userId
-          ? localStorage.getItem(`nakoda_cart_${userId}`) || localStorage.getItem('nakoda_cart_v2')
-          : localStorage.getItem('nakoda_cart_v2');
-        if (savedCart) {
-          const parsed = JSON.parse(savedCart);
-          const count = Object.values(parsed).reduce((sum, it) => sum + (Number(it.quantity) || 0), 0);
-          if (count > 0) setLocalCartCount(count);
-        }
-      } catch (e) {}
-    }
-  }, [propCartCount, currentUser]);
-
-  const cartCount = propCartCount || localCartCount;
-  const wishlistCount = propWishlistCount || localWishlistCount;
+  const cartCount = propCartCount !== undefined ? propCartCount : (store?.totalCartCount ?? 0);
+  const wishlistCount = propWishlistCount !== undefined ? propWishlistCount : (store?.totalWishlistCount ?? 0);
   // ============================================================
   // STATE
   // ============================================================
@@ -375,9 +348,10 @@ export const Navbar = ({
                 } z-40 bg-white/95 backdrop-blur-2xl border-b border-black/[0.08] shadow-xl lg:hidden p-4 sm:p-5 space-y-3 max-h-[calc(100vh-60px)] overflow-y-auto`}
             >
               {/* Mobile User Profile Link */}
-              <div
+              <button
+                type="button"
                 onClick={() => handleLinkClick('profile', 'Profile')}
-                className="flex items-center justify-between p-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.04] cursor-pointer active:scale-[0.99] transition-transform min-h-[48px]"
+                className="w-full text-left flex items-center justify-between p-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.04] cursor-pointer active:scale-[0.99] transition-transform min-h-[48px]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center shrink-0">
@@ -395,12 +369,13 @@ export const Navbar = ({
                 <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-[#1D1D1F] border border-black/5 shrink-0 shadow-xs">
                   {currentUser ? 'View' : 'Sign In'}
                 </span>
-              </div>
+              </button>
 
               {/* Mobile Wishlist Link */}
-              <div
+              <button
+                type="button"
                 onClick={() => handleLinkClick('wishlist', 'Wishlist')}
-                className="flex items-center justify-between p-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.04] cursor-pointer active:scale-[0.99] transition-transform min-h-[48px]"
+                className="w-full text-left flex items-center justify-between p-3 rounded-2xl bg-[#F5F5F7] border border-black/[0.04] cursor-pointer active:scale-[0.99] transition-transform min-h-[48px]"
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-9 h-9 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
@@ -418,7 +393,7 @@ export const Navbar = ({
                 <span className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-[#1D1D1F] border border-black/5 shrink-0 shadow-xs">
                   View
                 </span>
-              </div>
+              </button>
 
               <div className="grid grid-cols-2 gap-2">
                 {NAV_ITEMS.map((item) => {

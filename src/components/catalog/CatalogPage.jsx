@@ -500,7 +500,7 @@ export const CatalogPage = ({
             data-testid="catalog-products-grid"
             className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6"
           >
-            {filteredProducts.map((product) => {
+            {filteredProducts.map((product, idx) => {
               const currentCartItem = cartItems[product.id];
               const currentQty = currentCartItem?.quantity || 0;
               const currentSize = currentCartItem?.selectedSize || null;
@@ -515,6 +515,7 @@ export const CatalogPage = ({
                   selectedSize={currentSize}
                   selectedColor={currentColor}
                   isFavorite={isFav}
+                  isAboveFold={idx < 4}
                   onAddToCart={onAddToCart}
                   onUpdateQuantity={onUpdateQuantity}
                   onUpdateSize={onUpdateSize}

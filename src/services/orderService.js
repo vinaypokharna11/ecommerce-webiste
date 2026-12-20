@@ -18,6 +18,7 @@ export const orderService = {
     if (params.search) query.set('search', params.search);
     if (params.limit) query.set('limit', params.limit);
     if (params.sellerId) query.set('sellerId', params.sellerId);
+    if (params.scope) query.set('scope', params.scope);
 
     const qs = query.toString();
     return apiClient.get(`/api/orders${qs ? `?${qs}` : ''}`);

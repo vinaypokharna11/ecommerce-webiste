@@ -137,6 +137,7 @@ export const ExploreEditModal = ({
                     src={modalImage || '/assets/images/prod_backpack.jpg'}
                     alt="Preview"
                     fill
+                    sizes="80px"
                     className="object-cover"
                   />
                 </div>
@@ -191,7 +192,7 @@ export const ExploreEditModal = ({
                       }`}
                       title={preset.label}
                     >
-                      <Image src={preset.url} alt={preset.label} fill className="object-cover" />
+                      <Image src={preset.url} alt={preset.label} fill sizes="80px" className="object-cover" />
                     </button>
                   ))}
                 </div>

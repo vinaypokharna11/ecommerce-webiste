@@ -1,41 +1,60 @@
-import React from 'react';
+import React, { cache } from 'react';
 import { notFound } from 'next/navigation';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Star, ArrowLeft, ShoppingBag, ShieldCheck, Heart, Truck, Sparkles } from 'lucide-react';
-import { getProductByIdDB } from '@/lib/db';
-import { ProductReviews } from '@/components/product/ProductReviews';
-import { Navbar } from '@/components/layout/Navbar';
-import { Footer } from '@/components/layout/Footer';
-import { STORE_CONFIG } from '@/data/constants';
-import { formatPrice } from '@/utils/formatPrice';
+import { getProductByIdDB, getCatalogBundle } from '@/lib/db';
 import { TrackProductView } from '@/components/product/TrackProductView';
-import { ProductGallery } from '@/components/product/ProductGallery';
+import { ProductDetailClient } from '@/components/product/ProductDetailClient';
+import {
+  getSiteBaseUrl,
+  getProductPath,
+  resolveAbsoluteImageUrl,
+  getDiscountPercent,
+} from '@/utils/productShare';
 
 export const dynamic = 'force-dynamic';
 
+const getProductCached = cache(async (rawKey) => {
+  return getProductByIdDB(rawKey);
+});
+
 export async function generateMetadata({ params }) {
   const resolvedParams = await Promise.resolve(params);
-  const product = await getProductByIdDB(resolvedParams?.id);
-  if (!product) return { title: 'Product Not Found | Nakoda Store' };
+  const rawKey = resolvedParams?.id ?? resolvedParams?.slug;
+  const product = await getProductCached(rawKey);
 
-  const title = `${product.name} | Nakoda Store`;
-  const description = product.description || `Shop ${product.name} at Nakoda Store with fast delivery across India.`;
-  const imageUrl = product.image || (product.images && product.images[0]) || '/assets/images/nakoda/hero.jpg';
+  if (!product || product.isDeleted || product.status === 'inactive' || product.status === 'archived') {
+    notFound();
+  }
+
+  const baseUrl = getSiteBaseUrl();
+  const canonicalUrl = `${baseUrl}${getProductPath(product)}`;
+  const rawImage = product.image || (Array.isArray(product.images) && product.images[0]) || '';
+  const absoluteImageUrl = resolveAbsoluteImageUrl(rawImage, baseUrl);
+  const priceText = `₹${Number(product.price || 0).toLocaleString('en-IN')}`;
+  const discount = getDiscountPercent(product);
+  const priceSummary = discount > 0 ? `${priceText} (${discount}% OFF)` : priceText;
+
+  const title = `${product.name} — ${priceText} | Nakoda Imitation`;
+  const description = product.description
+    ? `${priceSummary} · ${product.description}`
+    : `Shop ${product.name} for ${priceSummary} at Nakoda Imitation with fast delivery across India.`;
 
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalUrl,
+    },
     openGraph: {
       title,
       description,
-      url: `https://nakodaimitation.com/product/${product.id}`,
-      siteName: 'Nakoda Store',
+      url: canonicalUrl,
+      siteName: 'Nakoda Imitation',
+      locale: 'en_IN',
       images: [
         {
-          url: imageUrl,
-          width: 800,
-          height: 800,
+          url: absoluteImageUrl,
+          width: 1200,
+          height: 1200,
           alt: product.name,
         },
       ],
@@ -45,18 +64,40 @@ export async function generateMetadata({ params }) {
       card: 'summary_large_image',
       title,
       description,
-      images: [imageUrl],
+      images: [absoluteImageUrl],
     },
   };
 }
 
 export default async function ProductDetailPage({ params }) {
   const resolvedParams = await Promise.resolve(params);
-  const product = await getProductByIdDB(resolvedParams?.id);
+  const rawKey = resolvedParams?.id ?? resolvedParams?.slug;
+  const [product, bundle] = await Promise.all([
+    getProductCached(rawKey),
+    getCatalogBundle().catch(() => ({ products: [] })),
+  ]);
+  const allProducts = bundle?.products || [];
 
-  if (!product) {
+  if (!product || product.isDeleted || product.status === 'inactive' || product.status === 'archived') {
     notFound();
   }
+
+  const safeProduct = JSON.parse(JSON.stringify(product));
+  const safeRelated = JSON.parse(
+    JSON.stringify(
+      (allProducts || [])
+        .filter((p) => p && p.id !== product.id && p.isDeleted !== true && p.status !== 'inactive' && p.status !== 'archived')
+        .slice(0, 12)
+    )
+  );
+
+  const baseUrl = getSiteBaseUrl();
+  const canonicalUrl = `${baseUrl}${getProductPath(product)}`;
+  const rawImages = Array.isArray(product.images) && product.images.length > 0 ? product.images : [product.image];
+  const absoluteImages = rawImages
+    .filter(Boolean)
+    .map((img) => resolveAbsoluteImageUrl(img, baseUrl));
+  const ldImages = absoluteImages.length > 0 ? absoluteImages : [resolveAbsoluteImageUrl('', baseUrl)];
 
   const ratingVal = product.rating ? Number(product.rating).toFixed(1) : '0.0';
   const reviewsCount = product.reviews || 0;
@@ -65,9 +106,13 @@ export default async function ProductDetailPage({ params }) {
     '@context': 'https://schema.org',
     '@type': 'Product',
     name: product.name,
-    image: product.images && product.images.length > 0 ? product.images : [product.image],
-    description: product.description || `${product.name} - Nakoda Store`,
-    sku: product.id,
+    image: ldImages,
+    description: product.description || `${product.name} - Nakoda Imitation`,
+    sku: product.sku || product.id,
+    brand: {
+      '@type': 'Brand',
+      name: 'Nakoda Imitation',
+    },
     offers: {
       '@type': 'Offer',
       price: product.price,
@@ -76,10 +121,10 @@ export default async function ProductDetailPage({ params }) {
         product.stockStatus === 'out_of_stock' || product.stockCount <= 0
           ? 'https://schema.org/OutOfStock'
           : 'https://schema.org/InStock',
-      url: `https://nakodaimitation.com/product/${product.id}`,
+      url: canonicalUrl,
       seller: {
         '@type': 'Organization',
-        name: 'Nakoda Store',
+        name: 'Nakoda Imitation',
       },
     },
     ...(reviewsCount > 0
@@ -94,123 +139,13 @@ export default async function ProductDetailPage({ params }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F5F0] text-[#171717] flex flex-col font-sans selection:bg-[#9FD842] selection:text-[#171717]">
+    <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
       />
-      <Navbar />
-      <TrackProductView productId={product.id || resolvedParams?.id} />
-
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-        {/* Breadcrumb / Back Link */}
-        <div className="mb-6">
-          <Link
-            href="/?tab=catalog"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#777777] hover:text-[#171717] transition-colors"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Products Catalog</span>
-          </Link>
-        </div>
-
-        {/* Product Details Hero Card */}
-        <div className="bg-white rounded-[32px] border border-black/10 p-6 sm:p-10 shadow-[0_4px_25px_rgba(0,0,0,0.03)] mb-10">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-12">
-            
-            {/* Left: Product Media Gallery */}
-            <ProductGallery
-              image={product.image}
-              images={product.images}
-              name={product.name}
-              badge={product.badge}
-            />
-
-            {/* Right: Product Info & Buy */}
-            <div className="flex flex-col justify-between space-y-6">
-              <div className="space-y-3">
-                <span className="text-xs font-extrabold text-[#709E1E] uppercase tracking-wider">
-                  {product.categoryName || 'Catalog Product'}
-                </span>
-
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#171717] tracking-tight leading-tight">
-                  {product.name}
-                </h1>
-
-                {/* Rating Badge - Only display when genuine reviews exist */}
-                {reviewsCount > 0 && Number(ratingVal) > 0 ? (
-                  <div className="flex items-center gap-2 text-xs">
-                    <div className="flex items-center text-[#FF9500]">
-                      <Star className="w-4 h-4 fill-current" />
-                      <span className="ml-1.5 font-extrabold text-sm text-[#171717]">{ratingVal}</span>
-                    </div>
-                    <span className="text-[#888888]">·</span>
-                    <span className="text-xs font-bold text-[#777777]">
-                      {reviewsCount} verified {reviewsCount === 1 ? 'review' : 'reviews'}
-                    </span>
-                  </div>
-                ) : (
-                  <div className="flex items-center gap-1.5 text-xs text-[#888888]">
-                    <span>No reviews yet</span>
-                  </div>
-                )}
-
-                {/* Pricing */}
-                <div className="flex items-baseline gap-3 pt-2">
-                  <span className="text-2xl sm:text-3xl font-black text-[#171717]">
-                    {formatPrice(product.price, STORE_CONFIG.currency)}
-                  </span>
-                  {product.oldPrice && (
-                    <span className="text-sm sm:text-base text-[#888888] line-through">
-                      {formatPrice(product.oldPrice, STORE_CONFIG.currency)}
-                    </span>
-                  )}
-                  {product.discountPercent > 0 && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-[#F3FCDA] border border-[#9FD842]/40 text-[#709E1E] font-black text-xs">
-                      {product.discountPercent}% OFF
-                    </span>
-                  )}
-                </div>
-
-                {/* Description */}
-                <p className="text-xs sm:text-sm text-[#666666] leading-relaxed pt-2">
-                  {product.description ||
-                    'Handcrafted with fine precision, quality polished plating, and designed for lasting beauty.'}
-                </p>
-
-                {/* Features & Assurance */}
-                <div className="grid grid-cols-2 gap-3 pt-4 border-t border-black/5">
-                  <div className="flex items-center gap-2 text-xs text-[#555555]">
-                    <Truck className="w-4 h-4 text-[#709E1E]" />
-                    <span>Free doorstep delivery</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-xs text-[#555555]">
-                    <ShieldCheck className="w-4 h-4 text-[#709E1E]" />
-                    <span>100% genuine quality</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="pt-4 border-t border-black/10">
-                <Link
-                  href={`/?tab=catalog&product=${product.id}`}
-                  className="w-full py-3.5 rounded-full bg-[#171717] hover:bg-black text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-md active:scale-95 transition-all"
-                >
-                  <ShoppingBag className="w-4 h-4 text-[#9FD842]" />
-                  <span>Order Now · {formatPrice(product.price, STORE_CONFIG.currency)}</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-
-          {/* ── Real Customer Reviews & Ratings ── */}
-          <div className="mt-12">
-            <ProductReviews productId={product.id} productName={product.name} />
-          </div>
-        </div>
-      </main>
-
-      <Footer />
-    </div>
+      <TrackProductView productId={product.id || rawKey} />
+      <ProductDetailClient product={safeProduct} initialRelatedProducts={safeRelated} />
+    </>
   );
 }

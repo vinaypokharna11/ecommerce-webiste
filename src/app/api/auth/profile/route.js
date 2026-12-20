@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { verifyCustomerAuth, unauthorizedResponse, signToken } from '@/lib/auth';
+import { verifyCustomerAuth, unauthorizedResponse, signToken, revokeToken } from '@/lib/auth';
 import { updateCustomerProfile, deleteCustomerAccount } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -11,7 +11,18 @@ export async function PUT(request) {
       return unauthorizedResponse('Please log in to update your profile');
     }
 
-    const body = await request.json();
+    const rawBody = await request.json().catch(() => null);
+    if (!rawBody || typeof rawBody !== 'object') {
+      return NextResponse.json({ success: false, error: 'Invalid request body' }, { status: 400 });
+    }
+
+    const body = {};
+    const allowedFields = ['name', 'email', 'phone', 'dob', 'address', 'city', 'pincode', 'addresses'];
+    for (const key of allowedFields) {
+      if (rawBody[key] !== undefined) {
+        body[key] = rawBody[key];
+      }
+    }
 
     // Validation: Name must not contain special characters
     if (body.name !== undefined) {
@@ -98,6 +109,11 @@ export async function DELETE(request) {
     const deleted = await deleteCustomerAccount(auth.id);
     if (!deleted) {
       return NextResponse.json({ success: false, error: 'User account not found' }, { status: 404 });
+    }
+
+    const token = request.cookies.get('customer_token')?.value || request.headers.get('authorization')?.replace(/^bearer\s+/i, '').trim();
+    if (token) {
+      revokeToken(token);
     }
 
     const response = NextResponse.json({

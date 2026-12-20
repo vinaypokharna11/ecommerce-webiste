@@ -184,6 +184,7 @@ export async function validateCoupon({ couponCode, userId = null, items = [], ca
   if (offerCategory !== 'all') {
     const eligibleItems = safeItems.filter((item) => {
       const itemCat = String(item.category || item.categoryId || '').toLowerCase().trim();
+      if (!itemCat) return false;
       const isClothingMatch =
         (offerCategory === 'clothing' || offerCategory === 'fashion') &&
         (itemCat === 'clothing' ||

@@ -433,6 +433,7 @@ const NakodaSuggestionModal = ({ isOpen, onClose, user }) => {
   const [suggestion, setSuggestion] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState('');
 
   const categories = [
     { id: 'Design Idea', label: '🎨 Design Idea', desc: 'New pattern or style' },
@@ -445,8 +446,9 @@ const NakodaSuggestionModal = ({ isOpen, onClose, user }) => {
     if (!suggestion.trim() || !email.trim() || !name.trim()) return;
 
     setSubmitting(true);
+    setSubmitError('');
     try {
-      await inquiryService.submitContactMessage({
+      const res = await inquiryService.submitContactMessage({
         name: name || user?.name || 'Valued Customer',
         email: email || user?.email || 'customer@nakodaimitation.com',
         phone: phone || user?.phone || '',
@@ -454,11 +456,13 @@ const NakodaSuggestionModal = ({ isOpen, onClose, user }) => {
         subject: `[Nakoda Suggestion] ${suggestionType} from ${name}`,
         message: `Category: ${suggestionType}\n\nSuggestion Details:\n${suggestion}\n\nCustomer Phone: ${phone || 'N/A'}\nCustomer Email: ${email}`,
       });
+      if (res?.success === false) {
+        throw new Error(res.error || 'Unable to send suggestion.');
+      }
       setSubmitted(true);
       firePartyPopper();
     } catch (err) {
-      console.warn('Fallback suggestion dispatch', err);
-      setSubmitted(true);
+      setSubmitError(err?.message || 'Failed to send suggestion. Please try again.');
     } finally {
       setSubmitting(false);
     }
@@ -571,6 +575,12 @@ const NakodaSuggestionModal = ({ isOpen, onClose, user }) => {
             />
           </div>
 
+          {submitError && (
+            <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-xs font-semibold text-red-700">
+              {submitError}
+            </div>
+          )}
+
           <div className="pt-2">
             <button
               type="submit"
@@ -662,8 +672,9 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
     loadUnreadCount();
   }, [isAuthenticated, activeView]);
 
-  // Realtime unread badge synchronization
+  // Realtime unread badge synchronization (authenticated customers only)
   useEffect(() => {
+    if (!isAuthenticated) return;
     let eventSource = null;
     try {
       eventSource = new EventSource('/api/realtime');
@@ -686,7 +697,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
     return () => {
       if (eventSource) eventSource.close();
     };
-  }, []);
+  }, [isAuthenticated]);
 
   const allOrdersList = isAuthenticated ? userOrders : (orders || []);
   const displayedOrders = showAllOrders ? allOrdersList : allOrdersList.slice(0, 3);
@@ -725,7 +736,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
   };
 
   return (
-    <section className="relative pt-4 sm:pt-6 pb-24 sm:pb-28 overflow-hidden min-h-[85vh] bg-[#F6F5F0]">
+    <section className="relative pt-20 sm:pt-24 pb-24 sm:pb-28 overflow-hidden min-h-[85vh] bg-[#F6F5F0]">
       <div className="max-w-3xl mx-auto px-3.5 sm:px-6">
 
         {activeView === 'messages' ? (
@@ -1030,7 +1041,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
             </button>
 
             {/* Admin Portal Quick Launcher (if admin) */}
-            {(user?.role === 'admin' || user?.role === 'superadmin' || user?.email === 'vinaypokharna36@gmail.com') && (
+            {(user?.role === 'admin' || user?.role === 'superadmin') && (
               <a
                 href="/admin"
                 className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#1D1D1F] text-white hover:bg-black transition-colors text-left group border-t border-black/5"
@@ -1051,7 +1062,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
                     Manage products, stock inventory, categories, coupons & inquiries
                   </span>
                 </div>
-                <ChevronRight className="w-4 h-4 text-[#1D1D1F] group-hover:translate-x-0.5 transition-transform shrink-0" />
+                <ChevronRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform shrink-0" />
               </a>
             )}
           </div>

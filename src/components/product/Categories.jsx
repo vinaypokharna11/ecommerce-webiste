@@ -18,11 +18,6 @@ export const Categories = ({
 }) => {
   const { exploreSection } = useCatalog();
 
-  // If explore section is disabled by admin, do not render
-  if (exploreSection?.enabled === false) {
-    return null;
-  }
-
   const rawTitle = exploreSection?.title;
   const sectionTitle = (!rawTitle || rawTitle.toLowerCase().includes('test'))
     ? 'Explore Our Collections'
@@ -34,24 +29,13 @@ export const Categories = ({
     : (Array.isArray(DEFAULT_EXPLORE_SECTION?.collections) ? DEFAULT_EXPLORE_SECTION.collections : []);
 
   // Filter active and non-deleted collections and sort by order
-  const displayCollections = rawCollections
-    .filter((c) => c.isActive !== false && !c.isDeleted)
-    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-
-  // If no active collections exist, do not render section
-  if (displayCollections.length === 0) {
-    return null;
-  }
-
-  const handleCardClick = (catId) => {
-    if (onCategoryClick) {
-      onCategoryClick(catId);
-    } else if (onExploreCatalog) {
-      onExploreCatalog(catId);
-    } else if (typeof window !== 'undefined') {
-      window.location.href = `/?tab=catalog&category=${encodeURIComponent(catId)}`;
-    }
-  };
+  const displayCollections = React.useMemo(
+    () =>
+      rawCollections
+        .filter((c) => c.isActive !== false && !c.isDeleted)
+        .sort((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+    [rawCollections]
+  );
 
   const menuItems = React.useMemo(() => {
     return displayCollections.map((col) => {
@@ -65,6 +49,21 @@ export const Categories = ({
       };
     });
   }, [displayCollections]);
+
+  // If explore section is disabled or no active collections exist, do not render section
+  if (exploreSection?.enabled === false || displayCollections.length === 0) {
+    return null;
+  }
+
+  const handleCardClick = (catId) => {
+    if (onCategoryClick) {
+      onCategoryClick(catId);
+    } else if (onExploreCatalog) {
+      onExploreCatalog(catId);
+    } else if (typeof window !== 'undefined') {
+      window.location.href = `/?tab=catalog&category=${encodeURIComponent(catId)}`;
+    }
+  };
 
   return (
     <section

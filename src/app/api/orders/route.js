@@ -68,11 +68,21 @@ export async function POST(request) {
     }
 
     const customer = verifyCustomerAuth(request);
+    const authUserId = customer ? (customer.id || customer.email) : null;
 
     const orderData = {
-      ...body,
-      userId: customer ? (customer.id || customer.email) : (body.userId || body.customerEmail),
-      customerId: customer ? (customer.id || customer.email) : null,
+      items: body.items,
+      customerName: body.customerName,
+      customerEmail: body.customerEmail || customer?.email || '',
+      customerPhone: body.customerPhone,
+      deliveryAddress: body.deliveryAddress || body.shippingAddress || body.address || '',
+      shippingAddress: body.shippingAddress || body.deliveryAddress || body.address || '',
+      city: body.city || '',
+      pincode: body.pincode || '',
+      paymentMethod: body.paymentMethod || body.payMethod || 'Cash on Delivery',
+      couponCode: body.couponCode || '',
+      userId: authUserId,
+      customerId: authUserId,
     };
 
     const newOrder = await createOrder(orderData);

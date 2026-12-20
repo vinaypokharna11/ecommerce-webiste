@@ -51,12 +51,12 @@ export async function GET(request) {
             type === CATALOG_EVENTS.ORDER_CHAT_MESSAGE;
 
           if (customer && isChatEvent) {
-            const customerId = String(customer.id || customer._id || '');
+            const customerId = String(customer.id || customer._id || '').toLowerCase();
             const customerEmail = String(customer.email || '').toLowerCase();
             const targetCustomerId = String(payload.customerId || payload.recipientId || '').toLowerCase();
             const targetCustomerEmail = String(payload.customerEmail || '').toLowerCase();
             const targetParticipants = Array.isArray(payload.participantIds)
-              ? payload.participantIds.map(String)
+              ? payload.participantIds.map((id) => String(id).toLowerCase())
               : [];
 
             const isAuthorized =

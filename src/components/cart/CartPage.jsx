@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ShoppingBag,
@@ -89,7 +90,7 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
           price: item.price,
           quantity: item.quantity,
           image: item.image,
-          selectedColor: item.selectedColor?.name || '',
+          selectedColor: typeof item.selectedColor === 'string' ? item.selectedColor : (item.selectedColor?.name || ''),
           selectedSize: itemSize,
         };
       }),
@@ -115,7 +116,7 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
       firePartyPopper();
       setIsSubmitting(false);
       setTimeout(() => {
-        onSuccess(createdOrder || orderData);
+        onSuccess(createdOrder?.order || createdOrder || orderData);
         onClose();
       }, 2500);
     } catch (err) {
@@ -476,6 +477,7 @@ export const CartPage = ({
   onExploreCatalog,
   onPlaceOrder,
 }) => {
+  const router = useRouter();
   const { storeConfig, products: liveCatalogProducts } = useCatalog();
   const effectiveProducts = (liveCatalogProducts && liveCatalogProducts.length > 0) ? liveCatalogProducts : products;
   const { user, isAuthenticated, openAuthModal } = useAuth();
@@ -517,7 +519,8 @@ export const CartPage = ({
     let eligibleSub = subtotal;
     if (cat !== 'all') {
       const eligibleItems = cartList.filter((item) => {
-        const itemCat = (item.category || item.categoryId || '').toLowerCase();
+        const itemCat = (item.category || item.categoryId || '').toLowerCase().trim();
+        if (!itemCat) return false;
         return itemCat === cat || itemCat.includes(cat) || cat.includes(itemCat);
       });
       eligibleSub = eligibleItems.reduce((sum, item) => sum + (item.price || 0) * item.quantity, 0);
@@ -751,7 +754,15 @@ export const CartPage = ({
                             isUnavailable || isOutOfStock ? 'border-rose-200 bg-rose-50/20' : 'border-black/[0.06] hover:border-black/20'
                           }`}
                         >
-                          <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-[#F5F5F7] overflow-hidden shrink-0 relative">
+                          <div
+                            onClick={(e) => {
+                              if (!isUnavailable) {
+                                e.stopPropagation();
+                                router.push(`/product/${encodeURIComponent(item.id)}`);
+                              }
+                            }}
+                            className="w-16 h-16 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-[#F5F5F7] overflow-hidden shrink-0 relative cursor-pointer"
+                          >
                             <Image
                               src={item.image || '/assets/images/prod_headphones.jpg'}
                               alt={item.name}
@@ -1057,7 +1068,7 @@ export const CartPage = ({
               {wishlistProducts.map((prod) => (
                 <div
                   key={prod.id}
-                  onClick={() => onQuickView && onQuickView(prod)}
+                  onClick={() => router.push(`/product/${encodeURIComponent(prod.id)}`)}
                   className="bg-white/95 backdrop-blur-md rounded-[24px] border border-black/[0.06] p-4 shadow-sm flex gap-4 items-center justify-between cursor-pointer hover:border-black/20 hover:shadow-md transition-all group"
                 >
                   <div className="w-16 h-16 rounded-2xl bg-[#F5F5F7] relative overflow-hidden flex-shrink-0 group-hover:scale-105 transition-transform">
@@ -1065,6 +1076,7 @@ export const CartPage = ({
                       src={prod.image || '/assets/images/prod_headphones.jpg'}
                       alt={prod.name}
                       fill
+                      sizes="64px"
                       className="object-cover"
                     />
                   </div>
@@ -1086,6 +1098,7 @@ export const CartPage = ({
                     </button>
                     <button
                       onClick={() => onToggleFavorite && onToggleFavorite(prod)}
+                      aria-label={`Remove ${prod.name || 'item'} from wishlist`}
                       className="w-7 h-7 rounded-full bg-[#F5F5F7] text-[#777777] hover:text-rose-500 flex items-center justify-center transition-colors cursor-pointer"
                       title="Remove"
                     >
@@ -1152,6 +1165,7 @@ export const CartPage = ({
                 {/* Close Button */}
                 <button
                   onClick={() => setSelectedItemId(null)}
+                  aria-label="Close item details"
                   className="absolute top-4 right-4 z-10 w-8 h-8 rounded-full bg-black/5 hover:bg-black/10 flex items-center justify-center transition-colors"
                 >
                   <X className="w-4 h-4 text-[#1D1D1F]" />

@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { ShoppingBag, Eye, Star, Heart, ArrowRight } from 'lucide-react';
 import Image from 'next/image';
@@ -18,6 +19,7 @@ export const RecentlyViewed = ({
   onExploreCatalog,
   onClearRecent,
 }) => {
+  const router = useRouter();
   // Only show products the user has actually visited — no fallback
   if (!recentlyViewedIds || recentlyViewedIds.length === 0) return null;
 
@@ -69,7 +71,7 @@ export const RecentlyViewed = ({
               whileHover={{ y: -4 }}
               transition={{ duration: 0.2 }}
               className="apple-card p-3 sm:p-4 rounded-2xl sm:rounded-3xl flex flex-col justify-between group cursor-pointer"
-              onClick={() => onQuickView && onQuickView(product)}
+              onClick={() => router.push(`/product/${encodeURIComponent(product.id)}`)}
             >
               <div className="relative aspect-square w-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#F5F5F7] mb-2 sm:mb-3">
                 {product.image && (
@@ -77,6 +79,7 @@ export const RecentlyViewed = ({
                     src={product.image}
                     alt={product.name}
                     fill
+                    sizes="(max-width: 768px) 50vw, 25vw"
                     className="object-cover group-hover:scale-106 transition-transform duration-500"
                   />
                 )}
@@ -85,6 +88,7 @@ export const RecentlyViewed = ({
                     e.stopPropagation();
                     onToggleFavorite && onToggleFavorite(product);
                   }}
+                  aria-label={isFav ? `Remove ${product.name} from wishlist` : `Add ${product.name} to wishlist`}
                   className={`absolute top-2 right-2 w-7 h-7 rounded-full flex items-center justify-center transition-all cursor-pointer shadow-xs ${
                     isFav ? 'bg-rose-50 text-rose-500' : 'bg-white/80 text-[#86868B]'
                   }`}
@@ -115,6 +119,7 @@ export const RecentlyViewed = ({
                       onAddToCart && onAddToCart(product);
                     }}
                     className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center hover:bg-black transition-colors cursor-pointer shrink-0"
+                    aria-label={getProductAvailableSizes(product).length > 0 ? `Select size for ${product.name}` : `Add ${product.name} to cart`}
                     title={getProductAvailableSizes(product).length > 0 ? "Select Size in Quick View" : "Add to Cart"}
                   >
                     <ShoppingBag className="w-3.5 h-3.5" />

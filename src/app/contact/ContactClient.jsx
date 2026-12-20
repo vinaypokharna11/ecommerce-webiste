@@ -50,18 +50,25 @@ export default function ContactClient() {
     router.push(id === 'home' ? '/' : `/?tab=${id}`);
   };
 
-  const handleFooterLinkClick = (label, href) => {
-    const lower = label.toLowerCase();
-    if (href && href.startsWith('http')) {
-      window.open(href, '_blank');
+  const handleFooterLinkClick = (label, tabId, cat) => {
+    if (tabId === 'catalog') {
+      router.push(`/?tab=catalog${cat && cat !== 'all' ? `&category=${encodeURIComponent(cat)}` : ''}`);
       return;
     }
+    if (tabId && ['home', 'wishlist', 'offers', 'cart', 'profile'].includes(tabId)) {
+      router.push(tabId === 'home' ? '/' : `/?tab=${tabId}`);
+      return;
+    }
+
+    const lower = (label || '').toLowerCase();
     if (lower.includes('inquire') || lower.includes('bulk')) {
       router.push('/contact?tab=inquire');
     } else if (lower.includes('contact') || lower.includes('faq')) {
       router.push('/contact');
     } else if (lower.includes('catalog') || lower.includes('product') || lower.includes('shop') || lower.includes('new') || lower.includes('best')) {
       router.push('/?tab=catalog');
+    } else if (lower.includes('wishlist')) {
+      router.push('/?tab=wishlist');
     } else if (lower.includes('offer') || lower.includes('deal')) {
       router.push('/?tab=offers');
     } else if (lower.includes('cart') || lower.includes('bag')) {
@@ -73,12 +80,12 @@ export default function ContactClient() {
     } else if (lower.includes('whatsapp')) {
       window.open(createHelpWhatsAppUrl(storeConfig.whatsappNumber), '_blank');
     } else {
-      router.push(href || '/');
+      router.push('/');
     }
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0A0804] text-[#F0EAE0] flex flex-col font-sans overflow-x-hidden selection:bg-[#C9A84C] selection:text-[#0A0804]">
+    <div className="relative min-h-screen bg-[#FBFBFD] text-[#1D1D1F] flex flex-col font-sans overflow-x-hidden selection:bg-[#1D1D1F] selection:text-white">
 
       <Navbar activeTab="contact" onNavClick={handleNavClick} />
 

@@ -3,18 +3,15 @@
 import React, { useState, useCallback, useMemo, useRef, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import dynamic from 'next/dynamic';
-import {
-  Navbar,
-  HeroSection,
-  Categories,
-  PopularProducts,
-  FeatureBenefits,
-  PromoBanner,
-  RecentlyViewed,
-  Footer,
-  Toast,
-  BrandLoadingScreen,
-} from '@/components';
+import Navbar from '@/components/layout/Navbar';
+import HeroSection from '@/components/home/HeroSection';
+import Categories from '@/components/product/Categories';
+import PopularProducts from '@/components/product/PopularProducts';
+import FeatureBenefits from '@/components/home/FeatureBenefits';
+import PromoBanner from '@/components/home/PromoBanner';
+import RecentlyViewed from '@/components/product/RecentlyViewed';
+import Footer from '@/components/layout/Footer';
+import BrandLoadingScreen from '@/components/common/BrandLoadingScreen';
 
 // Dynamic code splitting for non-initial off-screen views and heavy modals
 const TabSkeleton = () => (
@@ -55,8 +52,8 @@ const ContactInquirePage = dynamic(() => import('@/components/contact/ContactInq
 const QuickViewModal = dynamic(() => import('@/components/common/QuickViewModal'));
 import { useCatalog } from '@/context/CatalogContext';
 import { useAuth } from '@/context/AuthContext';
+import { useStore } from '@/context/StoreContext';
 import { createHelpWhatsAppUrl } from '@/utils/whatsapp';
-import { getProductSizes, getProductAvailableSizes } from '@/utils/productOptions';
 import { motion } from 'framer-motion';
 
 function StorefrontContent() {
@@ -69,14 +66,29 @@ function StorefrontContent() {
   const categoryParam = searchParams.get('category');
 
   const [activeTab, setActiveTab] = useState(() => {
-    const validTabs = ['home', 'catalog', 'offers', 'contact', 'cart', 'profile'];
+    const validTabs = ['home', 'catalog', 'wishlist', 'offers', 'contact', 'cart', 'profile'];
     return validTabs.includes(tabParam) ? tabParam : 'home';
   });
   const [selectedCategory, setSelectedCategory] = useState(() => categoryParam || 'all');
   const [quickViewProduct, setQuickViewProduct] = useState(null);
   const [inquiryProduct, setInquiryProduct] = useState(null);
-  const [orders, setOrders] = useState([]);
-  const [isClientStorageLoaded, setIsClientStorageLoaded] = useState(false);
+
+  const {
+    cartItems,
+    wishlist,
+    recentlyViewedIds,
+    orders,
+    totalCartCount,
+    addToast,
+    recordRecentlyViewed,
+    handleClearRecentlyViewed,
+    handleAddToCart,
+    handleUpdateQuantity,
+    handleUpdateSize,
+    handleUpdateColor,
+    handleToggleFavorite,
+    handlePlaceOrder,
+  } = useStore();
 
   // Brand Loading Screen & Navbar Morph Animation state (session-aware)
   const [isBrandLoading, setIsBrandLoading] = useState(true);
@@ -145,245 +157,7 @@ function StorefrontContent() {
     }
   }, []);
 
-  // Cart & Wishlist state: strictly isolated per user session
-  const [cartItems, setCartItems] = useState({});
-  const [wishlist, setWishlist] = useState({});
-  const [recentlyViewedIds, setRecentlyViewedIds] = useState([]);
 
-  // Track previous user to detect login, logout, or account switches
-  const prevUserRef = useRef(user);
-  const isCartSyncedWithBackendRef = useRef(false);
-
-  // Clean mount: load recently viewed & orders; clean up any legacy un-scoped carts
-  useEffect(() => {
-    try {
-      // Remove all legacy un-scoped storage to ensure cart and wishlist start 100% empty by default
-      const keysToPurge = [
-        'nakoda_cart_v2',
-        'nakoda_wishlist_v2',
-        'nakoda_cart',
-        'nakoda_wishlist',
-        'shopease_cart',
-        'shopease_cart_v1',
-        'shopease_wishlist',
-        'cart',
-        'cartItems',
-        'wishlist',
-        'nakoda_recent_v2',
-        'nakoda_recent',
-        'nakoda_orders_v2',
-        'nakoda_orders',
-      ];
-      keysToPurge.forEach((k) => localStorage.removeItem(k));
-
-      const savedRecent = localStorage.getItem('nakoda_recent_v3');
-      if (savedRecent) {
-        try {
-          setRecentlyViewedIds(JSON.parse(savedRecent));
-        } catch (e) {}
-      }
-    } catch (e) {
-      console.warn('Failed to load user activity storage', e);
-    } finally {
-      setIsClientStorageLoaded(true);
-    }
-  }, []);
-
-  // Save recently viewed on user activity
-  useEffect(() => {
-    if (!isClientStorageLoaded) return;
-    try {
-      localStorage.setItem('nakoda_recent_v3', JSON.stringify(recentlyViewedIds));
-    } catch (e) {}
-  }, [recentlyViewedIds, isClientStorageLoaded]);
-
-  // ─── USER TRANSITION & LOGOUT CLEANUP ──────────────────────────────────────────
-  useEffect(() => {
-    const prevUserId = prevUserRef.current ? (prevUserRef.current.id || prevUserRef.current._id || prevUserRef.current.email) : null;
-    const currentUserId = user ? (user.id || user._id || user.email) : null;
-
-    if (prevUserId && !currentUserId) {
-      // ─── LOGOUT BEHAVIOR: Wipe in-memory cart, wishlist, and orders completely ───
-      setCartItems({});
-      setWishlist({});
-      setOrders([]);
-      isCartSyncedWithBackendRef.current = false;
-      try {
-        localStorage.removeItem('nakoda_cart_v2');
-        localStorage.removeItem('nakoda_wishlist_v2');
-        localStorage.removeItem('nakoda_orders_v2');
-        localStorage.removeItem(`nakoda_cart_${prevUserId}`);
-        localStorage.removeItem(`nakoda_wishlist_${prevUserId}`);
-      } catch (e) {}
-    } else if (prevUserId !== currentUserId && currentUserId) {
-      // ─── USER SWITCH / LOGIN: Reset in-memory states before fetching new user data ───
-      setCartItems({});
-      setOrders([]);
-      if (prevUserId) {
-        setWishlist({});
-      }
-      isCartSyncedWithBackendRef.current = false;
-    }
-
-    prevUserRef.current = user;
-  }, [user]);
-
-  // Maintain latest products reference for cart synchronization without triggering re-fetches
-  const productsRef = useRef(products);
-  productsRef.current = products;
-
-  // ─── SYNCHRONIZE WISHLIST AND CART FROM BACKEND (AUTHENTICATED ONLY) ───────────
-  useEffect(() => {
-    if (!user) {
-      // Guest users do not have persistent backend cart/wishlist
-      isCartSyncedWithBackendRef.current = false;
-      return;
-    }
-
-    let isMounted = true;
-
-    // 1. Fetch persistent wishlist belonging ONLY to this user
-    fetch('/api/wishlist')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted) return;
-        if (data.success && Array.isArray(data.wishlist)) {
-          const freshWishlist = {};
-          data.wishlist.forEach((item) => {
-            if (item.productId) freshWishlist[item.productId] = true;
-          });
-          setWishlist((prev) => ({ ...freshWishlist, ...prev }));
-        }
-      })
-      .catch(() => {});
-
-    // 2. Fetch persistent cart belonging ONLY to this user
-    fetch('/api/cart')
-      .then((res) => res.json())
-      .then((data) => {
-        if (!isMounted) return;
-        if (data.success && data.cart && Array.isArray(data.cart.items)) {
-          const freshCart = {};
-          data.cart.items.forEach((it) => {
-            if (it.productId) {
-              const catalogProd = (productsRef.current || []).find((p) => p.id === it.productId);
-              freshCart[it.productId] = {
-                ...(catalogProd || {}),
-                id: it.productId,
-                productId: it.productId,
-                name: catalogProd ? catalogProd.name : (it.name || 'Product'),
-                price: typeof it.price === 'number' && it.price > 0 ? it.price : (catalogProd ? catalogProd.price : 0),
-                image: catalogProd ? catalogProd.image : (it.image || ''),
-                quantity: Math.max(1, Math.min(99, it.quantity || 1)),
-                selectedColor: it.selectedColor || '',
-                selectedSize: it.selectedSize || '',
-              };
-            }
-          });
-          setCartItems(freshCart);
-        } else {
-          setCartItems({});
-        }
-        isCartSyncedWithBackendRef.current = true;
-      })
-      .catch(() => {
-        if (isMounted) isCartSyncedWithBackendRef.current = true;
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, [user]);
-
-  // ─── SYNCHRONIZE CART CHANGES TO MONGODB ATLAS (AUTHENTICATED ONLY) ───────────
-  const cartSyncTimeoutRef = useRef(null);
-  useEffect(() => {
-    // Only synchronize after the initial cart fetch from the server is complete
-    if (!user || !isCartSyncedWithBackendRef.current) return;
-
-    if (cartSyncTimeoutRef.current) clearTimeout(cartSyncTimeoutRef.current);
-    cartSyncTimeoutRef.current = setTimeout(() => {
-      const itemsList = Object.entries(cartItems)
-        .filter(([_, item]) => item && item.quantity > 0)
-        .map(([id, item]) => ({
-          productId: id,
-          quantity: Math.max(1, Math.min(99, item.quantity || 1)),
-          selectedColor: item.selectedColor || '',
-          selectedSize: item.selectedSize || '',
-          name: item.name || '',
-          price: item.price || 0,
-          image: item.image || '',
-        }));
-
-      fetch('/api/cart', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ items: itemsList }),
-      }).catch((err) => {
-        console.warn('Cart background synchronization failed:', err);
-      });
-    }, 800);
-
-    return () => {
-      if (cartSyncTimeoutRef.current) clearTimeout(cartSyncTimeoutRef.current);
-    };
-  }, [cartItems, user]);
-
-  const [toasts, setToasts] = useState([]);
-  const lastToastRef = useRef({ key: '', ts: 0 });
-
-
-  // Calculate cart counts & total amount
-  const { totalCartCount, totalCartAmount, cartItemsList } = useMemo(() => {
-    const list = Object.values(cartItems).filter((item) => item.quantity > 0);
-    const count = list.reduce((sum, item) => sum + item.quantity, 0);
-    const amount = list.reduce((sum, item) => sum + (item.price || 0) * item.quantity, 0);
-    return {
-      totalCartCount: count,
-      totalCartAmount: amount,
-      cartItemsList: list,
-    };
-  }, [cartItems]);
-
-  const recordRecentlyViewed = useCallback((productId) => {
-    if (!productId) return;
-    setRecentlyViewedIds((prev) => {
-      const filtered = prev.filter((id) => id !== productId);
-      return [productId, ...filtered].slice(0, 8);
-    });
-  }, []);
-
-  // Toast dispatcher (with double-trigger deduplication)
-  const addToast = useCallback((type, title, message) => {
-    const key = `${title}-${message}`;
-    const now = Date.now();
-    if (lastToastRef.current.key === key && now - lastToastRef.current.ts < 500) {
-      return;
-    }
-    lastToastRef.current = { key, ts: now };
-
-    const id = now + Math.random();
-    setToasts((prev) => [...prev, { id, type, title, message }]);
-
-    // Failsafe auto-dismiss (SwipeToast fires its own precise fuse onClose callback)
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 6000);
-  }, []);
-
-  // Clear recently viewed history
-  const handleClearRecentlyViewed = useCallback(() => {
-    setRecentlyViewedIds([]);
-    try {
-      localStorage.removeItem('nakoda_recent_v3');
-      localStorage.removeItem('nakoda_recent_v2');
-    } catch (e) {}
-    addToast('info', 'History Cleared', 'Recently viewed items have been cleared.');
-  }, [addToast]);
-
-  const handleDismissToast = (id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  };
 
   // Nav item interaction with smooth browser URL synchronization and instant top scroll
   const handleNavClick = (id, label) => {
@@ -435,279 +209,7 @@ function StorefrontContent() {
     setQuickViewProduct(product);
   };
 
-  // Add to cart handler with stock verification and snapshot preservation
-  const handleAddToCart = (product) => {
-    if (!product || !product.id) return;
-    const qtyToAdd = Math.max(1, parseInt(product.quantity, 10) || 1);
 
-    // Stock limit verification
-    const fullProd = products?.find((p) => String(p.id).trim() === String(product.id).trim()) || product;
-    const stockLimit = typeof fullProd.stockCount === 'number' 
-      ? Math.max(0, fullProd.stockCount) 
-      : (typeof product.stockCount === 'number' ? Math.max(0, product.stockCount) : 99);
-
-    if (fullProd.stockStatus === 'out_of_stock' || stockLimit <= 0) {
-      addToast('error', 'Out of Stock ⚠️', `${product.name} is currently out of stock.`);
-      return;
-    }
-
-    const existing = cartItems[product.id];
-    const currentQty = existing ? existing.quantity : 0;
-    if (currentQty >= stockLimit) {
-      addToast('info', 'Stock Limit Reached ⚠️', `You already have the maximum available stock (${stockLimit}) in your bag.`);
-      return;
-    }
-
-    // Require explicit size selection if product has sizes (clothing & shoes)
-    const availableSizes = getProductAvailableSizes(product);
-    if (availableSizes.length > 0 && !product.selectedSize && !product.selectedVariant) {
-      addToast('error', 'Select Size First ⚠️', `Please select a size for "${product.name}" before adding to your bag.`);
-      return;
-    }
-
-    const chosenSize = product.selectedSize || product.selectedVariant || '';
-    const actualQtyToAdd = Math.min(qtyToAdd, stockLimit - currentQty);
-
-    setCartItems((prev) => {
-      const prevItem = prev[product.id];
-      const prevQty = prevItem ? prevItem.quantity : 0;
-      const newQty = Math.min(stockLimit, prevQty + actualQtyToAdd);
-
-      return {
-        ...prev,
-        [product.id]: {
-          ...product,
-          id: product.id,
-          productId: product.id,
-          name: product.name || prevItem?.name || 'Product',
-          price: typeof product.price === 'number' ? product.price : (prevItem?.price || 0),
-          image: product.image || prevItem?.image || '',
-          quantity: newQty,
-          selectedColor: product.selectedColor || prevItem?.selectedColor || '',
-          selectedSize: chosenSize || prevItem?.selectedSize || '',
-        },
-      };
-    });
-
-    addToast(
-      'success',
-      'Added to Cart! 🛍️',
-      `${product.name} (x${actualQtyToAdd}) has been added to your shopping bag.`
-    );
-  };
-
-  // Update quantity handler with stock limit protection and item removal
-  const handleUpdateQuantity = (productId, newQuantity) => {
-    setCartItems((prev) => {
-      const current = prev[productId];
-      if (!current) return prev;
-
-      if (newQuantity <= 0) {
-        const next = { ...prev };
-        delete next[productId];
-        addToast('info', 'Item Removed 🗑️', `${current.name} was removed from your bag.`);
-        return next;
-      }
-
-      const fullProd = products?.find((p) => String(p.id).trim() === String(productId).trim()) || current;
-      const stockLimit = typeof fullProd.stockCount === 'number' 
-        ? Math.max(0, fullProd.stockCount) 
-        : (typeof current.stockCount === 'number' ? Math.max(0, current.stockCount) : 99);
-
-      if (newQuantity > stockLimit) {
-        addToast('info', 'Maximum Stock Reached ⚠️', `Only ${stockLimit} unit${stockLimit === 1 ? '' : 's'} available in stock for ${current.name}.`);
-        return prev;
-      }
-
-      const cappedQty = Math.min(stockLimit, Math.max(1, newQuantity));
-
-      return {
-        ...prev,
-        [productId]: {
-          ...current,
-          quantity: cappedQty,
-        },
-      };
-    });
-  };
-
-  // Update size handler for cart items
-  const handleUpdateSize = (productId, newSize) => {
-    setCartItems((prev) => {
-      const current = prev[productId];
-      if (!current) return prev;
-
-      return {
-        ...prev,
-        [productId]: {
-          ...current,
-          selectedSize: newSize,
-        },
-      };
-    });
-    addToast('info', 'Size Updated 📏', `Size set to ${newSize}.`);
-  };
-
-  // Update color handler for cart items
-  const handleUpdateColor = (productId, newColor) => {
-    setCartItems((prev) => {
-      const current = prev[productId];
-      if (!current) return prev;
-
-      return {
-        ...prev,
-        [productId]: {
-          ...current,
-          selectedColor: newColor,
-        },
-      };
-    });
-    addToast('info', 'Color Updated 🎨', `Color set to ${newColor}.`);
-  };
-
-  // Wishlist favorite toggle (handles guest prompting, auto-revert, authenticated persistence & rollback)
-  const handleToggleFavorite = (productOrId) => {
-    const productId = typeof productOrId === 'string' ? productOrId : productOrId?.id;
-    if (!productId) return;
-    const foundProduct = typeof productOrId === 'object' && productOrId?.name 
-      ? productOrId 
-      : products.find((p) => p.id === productId);
-    const productName = foundProduct?.name || 'Item';
-
-    // ─── GUEST USER BEHAVIOR ───
-    if (!user) {
-      // 1. Temporarily show the product as selected/liked in the UI
-      setWishlist((prev) => ({ ...prev, [productId]: true }));
-
-      // 2. Clearly tell the user that they need to log in or create an account
-      addToast(
-        'info',
-        'Sign in required 🔒',
-        'Please sign in or create an account to save products to your wishlist.'
-      );
-
-      // 3. Immediately open the Login/Signup popup/modal
-      openAuthModal(
-        // On successful login / signup:
-        async (loggedInUser) => {
-          // Product remains in wishlist UI
-          setWishlist((prev) => ({ ...prev, [productId]: true }));
-          // Save permanently to the newly authenticated user's DB wishlist
-          try {
-            const res = await fetch('/api/wishlist', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ productId }),
-            });
-            const data = await res.json();
-            if (data.success) {
-              addToast('success', 'Saved to Wishlist ❤️', `${productName} added to your wishlist.`);
-            } else {
-              // Revert if API fails
-              setWishlist((prev) => {
-                const next = { ...prev };
-                delete next[productId];
-                return next;
-              });
-              addToast('error', 'Error', data.error || 'Failed to save to wishlist.');
-            }
-          } catch (e) {
-            setWishlist((prev) => {
-              const next = { ...prev };
-              delete next[productId];
-              return next;
-            });
-            addToast('error', 'Error', 'Failed to connect to wishlist service.');
-          }
-        },
-        // Modal options & Cancel handler:
-        {
-          title: 'Save to your Wishlist ❤️',
-          subtitle: 'Please sign in or create an account to save products to your wishlist.',
-          defaultTab: 'login',
-          onCancel: () => {
-            // Automatically remove the temporary wishlist/heart state.
-            // The product should return to its normal unliked state.
-            setWishlist((prev) => {
-              const next = { ...prev };
-              delete next[productId];
-              return next;
-            });
-          },
-        }
-      );
-      return;
-    }
-
-    // ─── AUTHENTICATED USER BEHAVIOR ───
-    const isCurrentlyFav = !!wishlist[productId];
-
-    // Optimistic UI update
-    setWishlist((prev) => {
-      const next = { ...prev };
-      if (isCurrentlyFav) {
-        delete next[productId];
-      } else {
-        next[productId] = true;
-      }
-      return next;
-    });
-
-    if (isCurrentlyFav) {
-      addToast('info', 'Removed from Wishlist 💔', `${productName} was removed from favorites.`);
-      fetch(`/api/wishlist?productId=${encodeURIComponent(productId)}`, { method: 'DELETE' })
-        .then((res) => res.json())
-        .then((data) => {
-          if (!data.success) {
-            // Revert optimistic update on failure
-            setWishlist((prev) => ({ ...prev, [productId]: true }));
-            addToast('error', 'Error', 'Failed to remove from wishlist. Changes reverted.');
-          }
-        })
-        .catch(() => {
-          setWishlist((prev) => ({ ...prev, [productId]: true }));
-          addToast('error', 'Error', 'Connection failed. Changes reverted.');
-        });
-    } else {
-      addToast('success', 'Saved to Wishlist ❤️', `${productName} added to your favorites.`);
-      fetch('/api/wishlist', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ productId }),
-      })
-        .then((res) => res.json())
-        .then((data) => {
-          if (!data.success) {
-            // Revert optimistic update on failure
-            setWishlist((prev) => {
-              const next = { ...prev };
-              delete next[productId];
-              return next;
-            });
-            addToast('error', 'Error', data.error || 'Failed to add to wishlist. Changes reverted.');
-          }
-        })
-        .catch(() => {
-          setWishlist((prev) => {
-            const next = { ...prev };
-            delete next[productId];
-            return next;
-          });
-          addToast('error', 'Error', 'Connection failed. Changes reverted.');
-        });
-    }
-  };
-
-
-  // Order placement from Cart
-  const handlePlaceOrder = (orderData) => {
-    setOrders((prev) => [orderData, ...prev]);
-    addToast(
-      'success',
-      'Order Confirmed! 🎉',
-      `Order ${orderData.id} has been placed. We'll update you as soon as it ships!`
-    );
-  };
 
   // General Explore Catalog helper
   const handleExploreCatalog = (categoryId = 'all') => {
@@ -729,10 +231,22 @@ function StorefrontContent() {
   };
 
   // Footer navigation
-  const handleFooterLinkClick = (label) => {
-    const lower = label.toLowerCase();
+  const handleFooterLinkClick = (label, tabId, cat) => {
+    if (tabId === 'catalog') {
+      handleExploreCatalog(cat || 'all');
+      return;
+    }
+    if (tabId && ['home', 'wishlist', 'offers', 'contact', 'cart', 'profile'].includes(tabId)) {
+      handleNavClick(tabId, label);
+      return;
+    }
+
+    const lower = (label || '').toLowerCase();
     if (lower.includes('catalog') || lower.includes('product') || lower.includes('shop') || lower.includes('men') || lower.includes('women') || lower.includes('electro') || lower.includes('trend')) {
-      handleExploreCatalog('all');
+      handleExploreCatalog(cat || 'all');
+    } else if (lower.includes('wishlist')) {
+      setActiveTab('wishlist');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } else if (lower.includes('offer') || lower.includes('deal') || lower.includes('coupon') || lower.includes('discount')) {
       setActiveTab('offers');
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -894,9 +408,6 @@ function StorefrontContent() {
       {/* Footer */}
         <Footer onLinkClick={handleFooterLinkClick} />
       </div>
-
-      {/* Interactive Micro-Toasts */}
-      <Toast toasts={toasts} onDismiss={handleDismissToast} />
 
       {/* Global Quick View Details Modal */}
       <QuickViewModal

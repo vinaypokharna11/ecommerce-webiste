@@ -8,9 +8,7 @@ export async function generateMetadata({ params }) {
   const collection = await getExploreCollectionByIdOrSlug(slug);
 
   if (!collection || collection.isDeleted || collection.isActive === false) {
-    return {
-      title: 'Collection Not Found — Nakoda Imitation',
-    };
+    notFound();
   }
 
   return {

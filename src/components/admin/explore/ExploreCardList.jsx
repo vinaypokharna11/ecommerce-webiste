@@ -93,6 +93,7 @@ export const ExploreCardList = ({
                     src={col.image || '/assets/images/prod_backpack.jpg'}
                     alt={col.name}
                     fill
+                    sizes="56px"
                     className="object-cover"
                   />
                   {col.badge && (

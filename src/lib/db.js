@@ -964,13 +964,19 @@ export function sanitizeProductPayload(data = {}) {
 }
 
 export async function getProductById(id, { includeDeleted = false } = {}) {
-  const cleanId = String(id || '').trim();
+  const cleanId = decodeURIComponent(String(id || '')).trim();
   if (!cleanId) return null;
+
+  const slugify = (val) =>
+    String(val || '')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
 
   const db = await connectToDatabase();
   if (db) {
     await ensureMongoSeeded();
-    const query = { id: cleanId };
+    const query = { $or: [{ id: cleanId }, { sku: cleanId }] };
     if (!includeDeleted) {
       query.isDeleted = { $ne: true };
     }
@@ -979,9 +985,25 @@ export async function getProductById(id, { includeDeleted = false } = {}) {
       const { _id, __v, ...rest } = prod;
       return rest;
     }
+
+    // Fallback: match slugified product name when accessed via /products/[slug]
+    const targetSlug = slugify(cleanId);
+    if (targetSlug) {
+      const allActive = await Product.find(includeDeleted ? {} : { isDeleted: { $ne: true } }).lean();
+      const matched = allActive.find((p) => slugify(p.name) === targetSlug || slugify(p.id) === targetSlug);
+      if (matched) {
+        const { _id, __v, ...rest } = matched;
+        return rest;
+      }
+    }
   }
+
   const jdb = readJSONDB();
-  return (jdb.products || []).find((p) => String(p.id).trim() === cleanId && (includeDeleted || p.isDeleted !== true)) || null;
+  const list = (jdb.products || []).filter((p) => includeDeleted || p.isDeleted !== true);
+  const direct = list.find((p) => String(p.id).trim() === cleanId || String(p.sku || '').trim() === cleanId);
+  if (direct) return direct;
+  const targetSlug = slugify(cleanId);
+  return list.find((p) => slugify(p.name) === targetSlug || slugify(p.id) === targetSlug) || null;
 }
 
 export const getProductByIdDB = getProductById;
@@ -2004,9 +2026,7 @@ export async function getOrders(userId = null, options = {}) {
 }
 
 export async function createOrder(data) {
-  const id = (data._internalTestId && typeof data._internalTestId === 'string' && data._internalTestId.startsWith('#SE'))
-    ? data._internalTestId
-    : `#SE${Date.now().toString().slice(-6)}${Math.floor(1000 + Math.random() * 9000)}`;
+  const id = `#SE${Date.now().toString().slice(-6)}${Math.floor(1000 + Math.random() * 9000)}`;
   const dateStr = new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 
   // 1. Validate items array
@@ -2057,6 +2077,10 @@ export async function createOrder(data) {
       id: pId,
       productId: pId,
       name: dbProd.name,
+      category: dbProd.category || '',
+      categoryName: dbProd.categoryName || '',
+      selectedColor: typeof item.selectedColor === 'string' ? item.selectedColor : (item.selectedColor?.name || ''),
+      selectedSize: item.selectedSize ? String(item.selectedSize) : '',
       price: verifiedUnitPrice,
       quantity: safeQty,
       image: dbProd.image || item.image || '',
@@ -2179,12 +2203,13 @@ export async function createOrder(data) {
           }
           console.error('Coupon usage recording notice:', err.message);
         }
+      } else if (matchedCoupon) {
+        await Offer.updateOne({ id: matchedCoupon.id }, { $inc: { usageCount: 1 } }).catch(() => {});
       }
 
       // Clear customer's server cart if authenticated
-      const targetUserId = newOrder.userId || newOrder.customerId;
-      if (targetUserId) {
-        await Cart.deleteOne({ userId: targetUserId }).catch(() => {});
+      if (newOrder.customerId) {
+        await Cart.deleteOne({ userId: newOrder.customerId }).catch(() => {});
       }
     } else if (process.env.MONGODB_URI) {
       console.warn('⚠️ MongoDB Atlas unavailable — placing order in local fallback only.');
@@ -2192,30 +2217,32 @@ export async function createOrder(data) {
 
     // 7. Update local JSON backup
     const jdb = readJSONDB();
-    if (matchedCoupon && (newOrder.userId || newOrder.customerId)) {
-      if (!jdb.couponUsages) jdb.couponUsages = [];
-      const authUserId = String(newOrder.userId || newOrder.customerId);
-      const isDup = jdb.couponUsages.some(
-        (u) =>
-          ((u.couponId && u.couponId === matchedCoupon.id) ||
-            (u.couponCode && u.couponCode.toUpperCase() === appliedCouponCode.toUpperCase())) &&
-          String(u.userId) === authUserId
-      );
-      if (!db && isDup) {
-        const dupErr = new Error('This coupon has already been used on your account.');
-        dupErr.code = 'COUPON_ALREADY_USED';
-        dupErr.status = 400;
-        throw dupErr;
-      }
-      if (!isDup) {
-        jdb.couponUsages.push({
-          couponId: matchedCoupon.id,
-          couponCode: appliedCouponCode,
-          userId: authUserId,
-          orderId: id,
-          discountAmount: appliedDiscountAmount,
-          usedAt: new Date().toISOString(),
-        });
+    if (matchedCoupon) {
+      if (newOrder.userId || newOrder.customerId) {
+        if (!jdb.couponUsages) jdb.couponUsages = [];
+        const authUserId = String(newOrder.userId || newOrder.customerId);
+        const isDup = jdb.couponUsages.some(
+          (u) =>
+            ((u.couponId && u.couponId === matchedCoupon.id) ||
+              (u.couponCode && u.couponCode.toUpperCase() === appliedCouponCode.toUpperCase())) &&
+            String(u.userId) === authUserId
+        );
+        if (!db && isDup) {
+          const dupErr = new Error('This coupon has already been used on your account.');
+          dupErr.code = 'COUPON_ALREADY_USED';
+          dupErr.status = 400;
+          throw dupErr;
+        }
+        if (!isDup) {
+          jdb.couponUsages.push({
+            couponId: matchedCoupon.id,
+            couponCode: appliedCouponCode,
+            userId: authUserId,
+            orderId: id,
+            discountAmount: appliedDiscountAmount,
+            usedAt: new Date().toISOString(),
+          });
+        }
       }
       const offIdx = (jdb.offers || []).findIndex((o) => o.id === matchedCoupon.id);
       if (offIdx !== -1) {
@@ -2854,9 +2881,9 @@ export async function getConversationById(conversationId, authUser) {
   const isAdmin = authUser.role === 'admin' || authUser.role === 'superadmin' || authUser.role === 'seller';
 
   if (isCustomer) {
-    const customerId = String(authUser.id || authUser._id || '');
+    const customerId = String(authUser.id || authUser._id || '').toLowerCase();
     const customerEmail = String(authUser.email || '').toLowerCase();
-    const convCustomerId = String(conv.customerId || '');
+    const convCustomerId = String(conv.customerId || '').toLowerCase();
     const convCustomerEmail = String(conv.customerEmail || '').toLowerCase();
 
     if (customerId !== convCustomerId && customerEmail !== convCustomerEmail) {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import dynamic from 'next/dynamic';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   LayoutDashboard,
@@ -25,19 +26,32 @@ import {
 } from 'lucide-react';
 import { useCatalog } from '../../context/CatalogContext';
 import { AdminDashboard } from './AdminDashboard';
-import { AdminProducts } from './AdminProducts';
-import { AdminCategories } from './AdminCategories';
-import { AdminOffers } from './AdminOffers';
-import { AdminFeatured } from './AdminFeatured';
-import { AdminInventory } from './AdminInventory';
-import { AdminInquiries } from './AdminInquiries';
-import { AdminSettings } from './AdminSettings';
-import { AdminExcelImport } from './AdminExcelImport';
-import { AdminProductModal } from './AdminProductModal';
-import { AdminReviews } from './AdminReviews';
-import { AdminExplore } from './AdminExplore';
-import { AdminHeroShowcase } from './AdminHeroShowcase';
-import { AdminOrders } from './AdminOrders';
+
+const AdminTabSkeleton = () => (
+  <div className="bg-white rounded-[28px] border border-black/10 p-8 animate-pulse space-y-4">
+    <div className="h-7 bg-neutral-200/70 rounded-xl w-52" />
+    <div className="h-4 bg-neutral-100 rounded-lg w-72" />
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="h-28 bg-neutral-100 rounded-2xl" />
+      ))}
+    </div>
+  </div>
+);
+
+const AdminProducts = dynamic(() => import('./AdminProducts').then((m) => m.AdminProducts), { loading: () => <AdminTabSkeleton /> });
+const AdminCategories = dynamic(() => import('./AdminCategories').then((m) => m.AdminCategories), { loading: () => <AdminTabSkeleton /> });
+const AdminOffers = dynamic(() => import('./AdminOffers').then((m) => m.AdminOffers), { loading: () => <AdminTabSkeleton /> });
+const AdminFeatured = dynamic(() => import('./AdminFeatured').then((m) => m.AdminFeatured), { loading: () => <AdminTabSkeleton /> });
+const AdminInventory = dynamic(() => import('./AdminInventory').then((m) => m.AdminInventory), { loading: () => <AdminTabSkeleton /> });
+const AdminInquiries = dynamic(() => import('./AdminInquiries').then((m) => m.AdminInquiries), { loading: () => <AdminTabSkeleton /> });
+const AdminSettings = dynamic(() => import('./AdminSettings').then((m) => m.AdminSettings), { loading: () => <AdminTabSkeleton /> });
+const AdminExcelImport = dynamic(() => import('./AdminExcelImport').then((m) => m.AdminExcelImport), { loading: () => <AdminTabSkeleton /> });
+const AdminProductModal = dynamic(() => import('./AdminProductModal').then((m) => m.AdminProductModal));
+const AdminReviews = dynamic(() => import('./AdminReviews').then((m) => m.AdminReviews), { loading: () => <AdminTabSkeleton /> });
+const AdminExplore = dynamic(() => import('./AdminExplore').then((m) => m.AdminExplore), { loading: () => <AdminTabSkeleton /> });
+const AdminHeroShowcase = dynamic(() => import('./AdminHeroShowcase').then((m) => m.AdminHeroShowcase), { loading: () => <AdminTabSkeleton /> });
+const AdminOrders = dynamic(() => import('./AdminOrders').then((m) => m.AdminOrders), { loading: () => <AdminTabSkeleton /> });
 
 export const AdminLayout = ({ 
   onExitAdmin, 

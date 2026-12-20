@@ -69,17 +69,24 @@ test.describe('Catalog / Shop', () => {
     }
   });
 
-  test('quick view modal opens on product card click', async ({ page }) => {
-    // Click on any product card
+  test('clicking a product card navigates to the Product Detail Page and Quick View button opens dialog', async ({ page }) => {
+    await page.waitForSelector('#navbar-brand-logo:not(.opacity-0)', { timeout: 10000 }).catch(() => {});
     const firstProduct = page.locator('#catalog-grid article').first();
     if (await firstProduct.isVisible({ timeout: 8000 }).catch(() => false)) {
+      await firstProduct.scrollIntoViewIfNeeded();
+      await firstProduct.hover();
+      const quickViewBtn = firstProduct.locator('button[aria-label="Quick View"]');
+      if ((await quickViewBtn.count()) > 0) {
+        await quickViewBtn.click();
+        const modal = page.locator('div[role="dialog"]').first();
+        await expect(modal).toBeVisible({ timeout: 5000 });
+        await page.keyboard.press('Escape');
+        await expect(modal).not.toBeVisible({ timeout: 5000 });
+        await page.waitForTimeout(350);
+      }
       await firstProduct.click();
-      await page.waitForTimeout(500);
-      // Modal or modal content should appear
-      const modal = page.locator('div[role="dialog"]').first().or(
-        page.locator('[class*="modal"], [class*="Modal"]').first()
-      );
-      await expect(modal).toBeVisible({ timeout: 5000 });
+      await expect(page).toHaveURL(/\/product\//, { timeout: 10000 });
+      await expect(page.locator('h1').first()).toBeVisible({ timeout: 10000 });
     }
   });
 

@@ -3,8 +3,13 @@ import React, { Suspense } from 'react';
 import { DM_Sans } from 'next/font/google';
 import { CatalogProvider } from '@/context/CatalogContext';
 import { AuthProvider } from '@/context/AuthContext';
-import { AuthModal, SmoothScrollProvider, GsapScrollAnimations, NavigationProgressBar } from '@/components';
+import { StoreProvider } from '@/context/StoreContext';
+import AuthModal from '@/components/common/AuthModal';
+import SmoothScrollProvider from '@/components/layout/SmoothScrollProvider';
+import GsapScrollAnimations from '@/components/layout/GsapScrollAnimations';
+import NavigationProgressBar from '@/components/layout/NavigationProgressBar';
 import { getCatalogBundle } from '@/lib/db';
+import { getSiteBaseUrl } from '@/utils/productShare';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,9 +27,9 @@ export const metadata = {
   },
   description: 'Shop premium bags, jewelry, trolleys, gourmet papad, apparel, undergarments, electronics and more with fast Pan-India delivery and WhatsApp ordering.',
   keywords: ['online store', 'ecommerce', 'bags', 'jewelry', 'trolley bags', 'papad', 'undergarments', 'fashion', 'electronics', 'Vapi shopping', 'Gujarat shopping'],
-  authors: [{ name: 'Nakoda Store' }],
-  creator: 'Nakoda Store',
-  metadataBase: new URL('https://nakodaimitation.com'),
+  authors: [{ name: 'Nakoda Imitation' }],
+  creator: 'Nakoda Imitation',
+  metadataBase: new URL(getSiteBaseUrl()),
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -64,13 +69,15 @@ export default async function RootLayout({ children }) {
         <SmoothScrollProvider>
           <AuthProvider>
             <CatalogProvider initialData={initialCatalog}>
-              <GsapScrollAnimations>
-                <Suspense fallback={null}>
-                  <NavigationProgressBar />
-                </Suspense>
-                {children}
-                <AuthModal />
-              </GsapScrollAnimations>
+              <StoreProvider>
+                <GsapScrollAnimations>
+                  <Suspense fallback={null}>
+                    <NavigationProgressBar />
+                  </Suspense>
+                  {children}
+                  <AuthModal />
+                </GsapScrollAnimations>
+              </StoreProvider>
             </CatalogProvider>
           </AuthProvider>
         </SmoothScrollProvider>

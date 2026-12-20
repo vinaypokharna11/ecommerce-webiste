@@ -111,7 +111,8 @@ export function Hero17({
                   src={item.image}
                   alt={item.title}
                   fill
-                  priority
+                  loading="eager"
+                  fetchPriority={index === 0 ? 'high' : undefined}
                   sizes="(max-width: 640px) 50vw, (max-width: 1024px) 340px, 300px"
                   className={`${item.imageFit === 'contain' ? 'object-contain' : 'object-cover'} object-center scale-100 group-hover:scale-108 transition-transform duration-500 ease-out`}
                 />

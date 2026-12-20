@@ -14,7 +14,7 @@ if (process.platform === 'win32' && !process.env.VERCEL && !process.env.AWS_LAMB
 let cached = global.mongoose;
 
 if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null, lastAttempt: 0, failedCooldown: 3000, resolvedUri: null };
+  cached = global.mongoose = { conn: null, promise: null, lastAttempt: 0, failedCooldown: 30000, resolvedUri: null };
 }
 
 /**
@@ -40,14 +40,19 @@ async function resolveSrvUri(srvUri) {
     const [, user, pass, host, rawDb = '', rawQuery = ''] = match;
     const db = rawDb || 'nakodaimitation';
 
-    // Use an isolated Resolver instance with high-reliability public DNS servers
+    // Use an isolated Resolver instance with high-reliability public DNS servers + strict timeout
     const resolver = new dns.promises.Resolver();
     resolver.setServers(['8.8.8.8', '1.1.1.1', '8.8.4.4']);
 
-    const [srvRecords, txtRecords] = await Promise.all([
+    const srvLookup = Promise.all([
       resolver.resolveSrv('_mongodb._tcp.' + host),
       resolver.resolveTxt(host).catch(() => []),
     ]);
+    const timeoutPromise = new Promise((_, reject) =>
+      setTimeout(() => reject(new Error('SRV DNS resolution timeout')), 2500)
+    );
+
+    const [srvRecords, txtRecords] = await Promise.race([srvLookup, timeoutPromise]);
 
     if (!srvRecords || srvRecords.length === 0) return srvUri;
 
@@ -81,8 +86,8 @@ async function resolveSrvUri(srvUri) {
     cached.resolvedUri = resolved;
     return resolved;
   } catch (e) {
-    console.warn('⚠️ SRV URI resolution failed, falling back to original URI:', e.message);
-    return srvUri;
+    console.warn('⚠️ SRV URI resolution failed:', e.message);
+    return null;
   }
 }
 
@@ -104,44 +109,53 @@ export async function connectToDatabase() {
   }
 
   const now = Date.now();
-  // If recent attempt failed, fail quickly during short 3s cooldown so API routes never hang
-  if (cached.lastAttempt && !cached.conn && now - cached.lastAttempt < (cached.failedCooldown || 3000)) {
+  // If recent attempt failed, fail quickly during cooldown so API routes/SSR never hang
+  if (cached.lastAttempt && !cached.conn && now - cached.lastAttempt < (cached.failedCooldown || 30000)) {
     return null;
   }
 
   if (!cached.promise) {
     cached.lastAttempt = now;
 
-    // Resolve mongodb+srv:// to standard mongodb:// to avoid OS DNS SRV failures
-    let connectionUri = MONGODB_URI;
-    if (process.platform === 'win32' && !process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
-      connectionUri = await resolveSrvUri(MONGODB_URI);
-    }
-
     const opts = {
       bufferCommands: false,
-      serverSelectionTimeoutMS: 10000,
-      connectTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 5000,
+      connectTimeoutMS: 5000,
       maxPoolSize: 10,
       minPoolSize: 1,
       socketTimeoutMS: 45000,
       ...(process.platform === 'win32' && !process.env.VERCEL ? { family: 4 } : {}),
     };
 
-    cached.promise = mongoose
-      .connect(connectionUri, opts)
-      .then((mongooseInstance) => {
-        cached.conn = mongooseInstance;
-        console.log(`⚡ Connected to MongoDB Atlas successfully [db: ${mongooseInstance.connection.name}].`);
-        return mongooseInstance;
-      })
-      .catch((err) => {
-        console.warn(`ℹ️ MongoDB Atlas connection notice: ${err.message || 'connection failed'}`);
-        cached.promise = null;
-        cached.conn = null;
-        cached.lastAttempt = Date.now();
-        return null;
-      });
+    cached.promise = (async () => {
+      // Resolve mongodb+srv:// to standard mongodb:// to avoid OS DNS SRV failures on Windows
+      let connectionUri = MONGODB_URI;
+      if (process.platform === 'win32' && !process.env.VERCEL && !process.env.AWS_LAMBDA_FUNCTION_NAME) {
+        connectionUri = await resolveSrvUri(MONGODB_URI);
+        if (!connectionUri) {
+          throw new Error('SRV DNS resolution unavailable');
+        }
+      }
+
+      const hardTimeout = new Promise((_, reject) =>
+        setTimeout(() => reject(new Error('MongoDB connection timeout')), 6000)
+      );
+
+      const mongooseInstance = await Promise.race([
+        mongoose.connect(connectionUri, opts),
+        hardTimeout,
+      ]);
+
+      cached.conn = mongooseInstance;
+      console.log(`⚡ Connected to MongoDB Atlas successfully [db: ${mongooseInstance.connection.name}].`);
+      return mongooseInstance;
+    })().catch((err) => {
+      console.warn(`ℹ️ MongoDB Atlas connection notice: ${err.message || 'connection failed'}`);
+      cached.promise = null;
+      cached.conn = null;
+      cached.lastAttempt = Date.now();
+      return null;
+    });
   }
 
   try {

@@ -33,7 +33,8 @@ export function LoginContent({ defaultTab = 'login' }) {
   // If already authenticated and not admin, redirect to storefront
   useEffect(() => {
     if (isAuthenticated && user && user.role !== 'admin' && user.role !== 'superadmin') {
-      const redirect = searchParams?.get('redirect') || '/';
+      const rawRedirect = searchParams?.get('redirect');
+      const redirect = (rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.startsWith('/\\')) ? rawRedirect : '/';
       router.push(redirect);
     }
   }, [isAuthenticated, user, router, searchParams]);
@@ -76,7 +77,8 @@ export function LoginContent({ defaultTab = 'login' }) {
         } else {
           setSuccessMessage('Welcome back! Logging you in...');
           firePartyPopper();
-          const redirect = searchParams?.get('redirect') || '/';
+          const rawRedirect = searchParams?.get('redirect');
+          const redirect = (rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.startsWith('/\\')) ? rawRedirect : '/';
           setTimeout(() => {
             router.push(redirect);
           }, 500);
@@ -120,7 +122,8 @@ export function LoginContent({ defaultTab = 'login' }) {
         firePartyPopper();
         setSuccessMessage('Account created successfully! Welcome to Nakoda Imitation 🎉');
         setTimeout(() => {
-          const redirect = searchParams?.get('redirect') || '/';
+          const rawRedirect = searchParams?.get('redirect');
+          const redirect = (rawRedirect && rawRedirect.startsWith('/') && !rawRedirect.startsWith('//') && !rawRedirect.startsWith('/\\')) ? rawRedirect : '/';
           router.push(redirect);
         }, 800);
       } else {

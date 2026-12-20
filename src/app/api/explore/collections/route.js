@@ -9,7 +9,7 @@ export async function GET(request) {
     const { searchParams } = new URL(request.url);
     const wantsAdmin = searchParams.get('admin') === 'true';
     const admin = wantsAdmin ? verifyAdminAuth(request) : null;
-    const includeInactive = Boolean(admin) || searchParams.get('includeInactive') === 'true';
+    const includeInactive = Boolean(admin);
 
     const collections = await getExploreCollections({
       includeInactive,

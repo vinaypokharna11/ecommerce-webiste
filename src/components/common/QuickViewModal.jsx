@@ -15,9 +15,11 @@ import {
   ShieldCheck,
   Truck,
   AlertCircle,
+  Share2,
 } from 'lucide-react';
 import Image from 'next/image';
 import { STORE_CONFIG } from '@/data/constants';
+import { useStore } from '@/context/StoreContext';
 import { createProductWhatsAppUrl } from '@/utils/whatsapp';
 import { formatPrice } from '@/utils/formatPrice';
 import { 
@@ -40,6 +42,7 @@ export const QuickViewModal = ({
   onToggleFavorite,
   onNotify,
 }) => {
+  const store = useStore();
   const [selectedSize, setSelectedSize] = useState(null);
   const [selectedColor, setSelectedColor] = useState(null);
   const [showSizeWarning, setShowSizeWarning] = useState(false);
@@ -135,12 +138,7 @@ export const QuickViewModal = ({
   }, [liveReviewStats]);
 
   const handleModalClose = useCallback(() => {
-    if (typeof window !== 'undefined' && window.history.state?.modal === 'product-quickview') {
-      isClosingViaBackRef.current = true;
-      window.history.back();
-    } else {
-      onClose();
-    }
+    onClose();
   }, [onClose]);
 
   // Handle ESC key, browser Back button, and scroll lock with Lenis coordination
@@ -195,9 +193,11 @@ export const QuickViewModal = ({
       window.removeEventListener('popstate', handlePopState);
       window.removeEventListener('keydown', handleKeyDown);
 
-      // If modal was unmounted directly without back navigation, clean up pushed history state
+      // If modal was closed cleanly without back navigation, restore clean URL state without triggering router navigation
       if (!isClosingViaBackRef.current && typeof window !== 'undefined' && window.history.state?.modal === 'product-quickview') {
-        window.history.back();
+        try {
+          window.history.replaceState(null, '', window.location.href);
+        } catch {}
       }
 
       // Restore exact scroll position and synchronize with Lenis
@@ -322,14 +322,27 @@ export const QuickViewModal = ({
                 {product.categoryName || 'Product Details'}
               </span>
 
-              <button
-                onClick={handleModalClose}
-                className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
-                aria-label="Close modal"
-                title="Close"
-              >
-                <X className="w-4 h-4" />
-              </button>
+              <div className="flex items-center gap-2">
+                {store?.openShareModal && (
+                  <button
+                    type="button"
+                    onClick={() => store.openShareModal(product)}
+                    className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                    aria-label={`Share ${product.name}`}
+                    title="Share product"
+                  >
+                    <Share2 className="w-4 h-4" />
+                  </button>
+                )}
+                <button
+                  onClick={handleModalClose}
+                  className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F] flex items-center justify-center transition-colors cursor-pointer shadow-2xs"
+                  aria-label="Close modal"
+                  title="Close"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
             </div>
 
             {/* Scrollable Modal Body Container (Mouse wheel scrollable over entire product) */}

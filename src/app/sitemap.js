@@ -1,4 +1,5 @@
 import { getProducts, getCategories } from '@/lib/db';
+import { getSiteBaseUrl } from '@/utils/productShare';
 
 export const dynamic = 'force-dynamic';
 
@@ -8,7 +9,7 @@ export const dynamic = 'force-dynamic';
  * for search engine indexation (Google, Bing, DuckDuckGo).
  */
 export default async function sitemap() {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://nakodaimitation.com';
+  const baseUrl = getSiteBaseUrl();
 
   // 1. Static Storefront Pages
   const staticRoutes = [

@@ -23,29 +23,29 @@ export default function AdminLoginPage() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [isCheckingAuth, setIsCheckingAuth] = useState(true);
   const [error, setError] = useState('');
 
-  // Auto-redirect if already authenticated
+  // Auto-redirect if already authenticated (supports both HttpOnly cookie and bearer fallback)
   useEffect(() => {
+    let isMounted = true;
     async function checkExistingAuth() {
       try {
         const token = localStorage.getItem('nakoda_admin_token') || localStorage.getItem('shopease_admin_token');
-        if (!token) return;
+        const headers = token ? { Authorization: `Bearer ${token}` } : {};
 
         const res = await fetch('/api/admin/auth', {
-          headers: { Authorization: `Bearer ${token}` },
+          headers,
+          credentials: 'include',
         });
         const data = await res.json();
 
+        if (!isMounted) return;
         if (res.ok && data.authenticated) {
           router.replace('/admin');
           return;
-        } else {
-          // Clean expired or invalid tokens
-          localStorage.removeItem('nakoda_admin_token');
-          localStorage.removeItem('shopease_admin_token');
         }
+        localStorage.removeItem('nakoda_admin_token');
+        localStorage.removeItem('shopease_admin_token');
       } catch (e) {
         localStorage.removeItem('nakoda_admin_token');
         localStorage.removeItem('shopease_admin_token');
@@ -53,6 +53,9 @@ export default function AdminLoginPage() {
     }
 
     checkExistingAuth();
+    return () => {
+      isMounted = false;
+    };
   }, [router]);
 
   const handleLogin = async (e) => {
@@ -69,6 +72,7 @@ export default function AdminLoginPage() {
       const res = await fetch('/api/admin/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
+        credentials: 'include',
         body: JSON.stringify({ email: email.trim(), password: password.trim() }),
       });
 
@@ -79,13 +83,14 @@ export default function AdminLoginPage() {
           localStorage.removeItem('nakoda_admin_token');
           localStorage.removeItem('shopease_admin_token');
         } catch (e) {}
-        router.push('/admin');
+        router.replace('/admin');
+        return;
       } else {
         setError(data.error || 'Invalid administrator credentials. Access denied.');
+        setIsLoading(false);
       }
     } catch (err) {
       setError('Unable to connect to the authentication service. Please check your network and try again.');
-    } finally {
       setIsLoading(false);
     }
   };

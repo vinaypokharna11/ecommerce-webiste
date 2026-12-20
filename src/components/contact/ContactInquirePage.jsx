@@ -154,16 +154,7 @@ export const ContactInquirePage = ({
         throw new Error(data.error || 'Failed to submit contact message.');
       }
     } catch (err) {
-      console.warn('Contact API fallback simulation:', err);
-      const mockTicket = {
-        id: `CT-${Math.floor(1000 + Math.random() * 9000)}`,
-        ...contactForm,
-        name: cleanName,
-        phone: cleanPhone,
-        createdAt: new Date().toISOString(),
-      };
-      setContactSubmittedTicket(mockTicket);
-      onNotify('cart', 'Message Received! ✉️', `Your ticket ${mockTicket.id} has been created.`);
+      onNotify('error', 'Failed to Send Message', err?.message || 'Unable to submit your contact message right now. Please try again.');
     } finally {
       setContactSubmitting(false);
     }
@@ -214,14 +205,7 @@ export const ContactInquirePage = ({
         throw new Error(data.error || 'Failed to submit inquiry.');
       }
     } catch (err) {
-      console.warn('Inquiry API fallback simulation:', err);
-      const mockInquiry = {
-        id: `INQ-${Math.floor(1000 + Math.random() * 9000)}`,
-        ...payload,
-        createdAt: new Date().toISOString(),
-      };
-      setInquirySubmittedTicket(mockInquiry);
-      onNotify('cart', 'Inquiry Registered! ✨', `Inquiry ${mockInquiry.id} registered successfully.`);
+      onNotify('error', 'Inquiry Submission Failed', err?.message || 'Unable to submit your inquiry right now. Please try again.');
     } finally {
       setInquirySubmitting(false);
     }
@@ -488,8 +472,8 @@ export const ContactInquirePage = ({
                     </div>
                     <div className="min-w-0">
                       <p className="text-[10px] font-bold text-[#777777] uppercase tracking-wider">Email Us Directly</p>
-                      <a href={`mailto:${storeConfig?.email || 'vinaypokharna36@gmail.com'}`} className="text-xs sm:text-sm font-extrabold text-[#1D1D1F] hover:text-[#0071E3] truncate block">
-                        {storeConfig?.email || 'vinaypokharna36@gmail.com'}
+                      <a href={`mailto:${storeConfig?.email || 'support@nakodaimitation.com'}`} className="text-xs sm:text-sm font-extrabold text-[#1D1D1F] hover:text-[#0071E3] truncate block">
+                        {storeConfig?.email || 'support@nakodaimitation.com'}
                       </a>
                     </div>
                   </div>
@@ -503,7 +487,7 @@ export const ContactInquirePage = ({
                       <div className="min-w-0">
                         <p className="text-[10px] font-bold text-[#777777] uppercase tracking-wider">WhatsApp & Phone Support</p>
                         <p className="text-xs sm:text-sm font-extrabold text-[#1D1D1F] truncate">
-                          {storeConfig?.phone || STORE_CONFIG?.phone || '+91 94271 18512'}
+                          {storeConfig?.phone || storeConfig?.whatsappDisplay || STORE_CONFIG?.whatsappDisplay || STORE_CONFIG?.phone || '+91 98794 51341'}
                         </p>
                       </div>
                     </div>
