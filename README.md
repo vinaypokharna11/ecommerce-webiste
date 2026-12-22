@@ -1,6 +1,6 @@
 # Nakoda Imitation - E-Commerce Platform
 
-A production-ready e-commerce platform built with Next.js 14, React 18, TailwindCSS, MongoDB / Mongoose, and JWT authentication.
+A production-ready e-commerce platform built with Next.js 16, React 19, Tailwind CSS, MongoDB / Mongoose, and JWT authentication. See [ARCHITECTURE.md](./ARCHITECTURE.md) for the complete folder and data-flow guide.
 
 ---
 

@@ -14,7 +14,7 @@ if (process.platform === 'win32' && !process.env.VERCEL && !process.env.AWS_LAMB
 let cached = global.mongoose;
 
 if (!cached) {
-  cached = global.mongoose = { conn: null, promise: null, lastAttempt: 0, failedCooldown: 30000, resolvedUri: null };
+  cached = global.mongoose = { conn: null, promise: null, lastAttempt: 0, failedCooldown: 5000, resolvedUri: null };
 }
 
 /**
@@ -49,7 +49,7 @@ async function resolveSrvUri(srvUri) {
       resolver.resolveTxt(host).catch(() => []),
     ]);
     const timeoutPromise = new Promise((_, reject) =>
-      setTimeout(() => reject(new Error('SRV DNS resolution timeout')), 2500)
+      setTimeout(() => reject(new Error('SRV DNS resolution timeout')), 5000)
     );
 
     const [srvRecords, txtRecords] = await Promise.race([srvLookup, timeoutPromise]);
@@ -110,7 +110,7 @@ export async function connectToDatabase() {
 
   const now = Date.now();
   // If recent attempt failed, fail quickly during cooldown so API routes/SSR never hang
-  if (cached.lastAttempt && !cached.conn && now - cached.lastAttempt < (cached.failedCooldown || 30000)) {
+  if (cached.lastAttempt && !cached.conn && now - cached.lastAttempt < (cached.failedCooldown || 5000)) {
     return null;
   }
 

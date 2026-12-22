@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   Tag,
@@ -24,12 +24,18 @@ import { useCatalog } from '../../context/CatalogContext';
 import { GRADIENT_OPTIONS } from './adminConstants';
 
 export const AdminOffers = () => {
-  const { offers, categories, addOffer, updateOffer, deleteOffer, toggleOfferActive } = useCatalog();
+  const { offers, categories, addOffer, updateOffer, deleteOffer, toggleOfferActive, fetchAdminOffers } = useCatalog();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingOffer, setEditingOffer] = useState(null);
   const [offerToDelete, setOfferToDelete] = useState(null);
   const [copiedCode, setCopiedCode] = useState(null);
+  const [offerError, setOfferError] = useState('');
+  const [isSavingOffer, setIsSavingOffer] = useState(false);
+
+  useEffect(() => {
+    fetchAdminOffers?.();
+  }, [fetchAdminOffers]);
 
   // Form State
   const [code, setCode] = useState('');
@@ -89,7 +95,7 @@ export const AdminOffers = () => {
     setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const errs = {};
     if (!code.trim()) errs.code = 'Coupon code is required';
@@ -123,19 +129,36 @@ export const AdminOffers = () => {
       status: editingOffer ? (editingOffer.isActive !== false ? 'ACTIVE' : 'PAUSED') : 'ACTIVE',
     };
 
-    if (editingOffer) {
-      updateOffer(editingOffer.id, payload);
-    } else {
-      addOffer(payload);
-    }
+    setIsSavingOffer(true);
+    setOfferError('');
+    try {
+      const result = editingOffer
+        ? await updateOffer(editingOffer.id, payload)
+        : await addOffer(payload);
 
-    setIsModalOpen(false);
+      if (result && result.success === false) {
+        setOfferError(result.error || 'Failed to save offer.');
+        return;
+      }
+      setIsModalOpen(false);
+    } finally {
+      setIsSavingOffer(false);
+    }
   };
 
-  const handleConfirmDelete = () => {
-    if (offerToDelete) {
-      deleteOffer(offerToDelete.id);
+  const handleConfirmDelete = async () => {
+    if (!offerToDelete || isSavingOffer) return;
+    const targetId = offerToDelete.id;
+    setIsSavingOffer(true);
+    setOfferError('');
+    try {
+      const result = await deleteOffer(targetId);
       setOfferToDelete(null);
+      if (result && result.success === false) {
+        setOfferError(result.error || 'Failed to delete offer. Please ensure your admin session is active.');
+      }
+    } finally {
+      setIsSavingOffer(false);
     }
   };
 
@@ -161,6 +184,18 @@ export const AdminOffers = () => {
           <span>Create New Offer</span>
         </button>
       </div>
+
+      {offerError && (
+        <div role="alert" className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{offerError}</span>
+          </div>
+          <button type="button" onClick={() => setOfferError('')} className="p-1 hover:bg-rose-100 rounded-lg cursor-pointer">
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* ── Offers Grid ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -502,7 +537,8 @@ export const AdminOffers = () => {
                   </button>
                   <button
                     type="submit"
-                    className="px-6 py-2.5 rounded-full bg-[#171717] hover:bg-black text-white text-xs font-extrabold shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 cursor-pointer"
+                    disabled={isSavingOffer}
+                    className="px-6 py-2.5 rounded-full bg-[#171717] hover:bg-black text-white text-xs font-extrabold shadow-md hover:scale-105 active:scale-95 transition-all flex items-center gap-1.5 disabled:opacity-60 cursor-pointer"
                   >
                     <Check className="w-4 h-4 text-[#9FD842]" />
                     <span>{editingOffer ? 'Update Offer' : 'Create Offer'}</span>
@@ -549,9 +585,10 @@ export const AdminOffers = () => {
                 </button>
                 <button
                   onClick={handleConfirmDelete}
-                  className="px-6 py-2.5 rounded-full bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-md cursor-pointer"
+                  disabled={isSavingOffer}
+                  className="px-6 py-2.5 rounded-full bg-rose-600 text-white text-xs font-bold hover:bg-rose-700 shadow-md disabled:opacity-60 cursor-pointer"
                 >
-                  Yes, Delete Offer
+                  {isSavingOffer ? 'Deleting...' : 'Yes, Delete Offer'}
                 </button>
               </div>
             </motion.div>

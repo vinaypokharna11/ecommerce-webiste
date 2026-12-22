@@ -21,7 +21,6 @@ export { TextScatter, ScatterItem } from './ui/text-scatter';
 export { Hero17 } from './ui/hero-17';
 export { AccordionGallery } from './ui/AccordionGallery';
 export { InfiniteMenu } from './ui/InfiniteMenu';
-export { default as ScrollStack, ScrollStackItem } from './ui/ScrollStack';
 export { default as SwipeToast } from './ui/SwipeToast';
 
 // Product Catalog & Browsing

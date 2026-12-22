@@ -1,26 +1,15 @@
 'use client';
 
-import React, { useState, useCallback, useMemo } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, useCallback } from 'react';
+import { useRouter } from 'next/navigation';
 import { Navbar, Footer, ContactInquirePage, Toast } from '@/components';
 import { useCatalog } from '@/context/CatalogContext';
 import { createHelpWhatsAppUrl } from '@/utils/whatsapp';
 
 export default function ContactClient() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const { storeConfig, products } = useCatalog();
+  const { storeConfig } = useCatalog();
   const [toasts, setToasts] = useState([]);
-
-  // Determine mode from URL ?tab= param (?tab=inquire opens inquiry form)
-  const tabParam = searchParams.get('tab');
-  const productId = searchParams.get('product');
-  const initialMode = tabParam === 'inquire' ? 'inquire' : 'contact';
-
-  const selectedProduct = useMemo(() => {
-    if (!productId) return null;
-    return products.find((p) => p.id === productId) || null;
-  }, [productId, products]);
 
   const addToast = useCallback((type, title, message) => {
     const id = Date.now() + Math.random();
@@ -61,9 +50,7 @@ export default function ContactClient() {
     }
 
     const lower = (label || '').toLowerCase();
-    if (lower.includes('inquire') || lower.includes('bulk')) {
-      router.push('/contact?tab=inquire');
-    } else if (lower.includes('contact') || lower.includes('faq')) {
+    if (lower.includes('contact') || lower.includes('faq') || lower.includes('inquire') || lower.includes('bulk')) {
       router.push('/contact');
     } else if (lower.includes('catalog') || lower.includes('product') || lower.includes('shop') || lower.includes('new') || lower.includes('best')) {
       router.push('/?tab=catalog');
@@ -90,12 +77,7 @@ export default function ContactClient() {
       <Navbar activeTab="contact" onNavClick={handleNavClick} />
 
       <main className="flex-1 w-full">
-        <ContactInquirePage
-          initialMode={initialMode}
-          selectedProduct={selectedProduct}
-          onNotify={addToast}
-          onExploreCatalog={() => router.push('/')}
-        />
+        <ContactInquirePage onNotify={addToast} />
       </main>
 
       <Footer onLinkClick={handleFooterLinkClick} />

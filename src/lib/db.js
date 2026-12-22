@@ -511,16 +511,19 @@ const memoryCache = {
     memoryCache.products = null;
     memoryCache.productsTime = 0;
     memoryCache.catalogBundle = null;
+    memoryCache.catalogBundleTime = 0;
   },
   invalidateCategories() {
     memoryCache.categories = null;
     memoryCache.categoriesTime = 0;
     memoryCache.catalogBundle = null;
+    memoryCache.catalogBundleTime = 0;
   },
   invalidateOffers() {
     memoryCache.offers = null;
     memoryCache.offersTime = 0;
     memoryCache.catalogBundle = null;
+    memoryCache.catalogBundleTime = 0;
   },
   invalidateConfig() {
     memoryCache.config = null;
@@ -530,6 +533,7 @@ const memoryCache = {
     memoryCache.exploreSectionAdmin = null;
     memoryCache.exploreSectionAdminTime = 0;
     memoryCache.catalogBundle = null;
+    memoryCache.catalogBundleTime = 0;
   },
   invalidateExplore() {
     memoryCache.exploreSection = null;
@@ -748,12 +752,20 @@ async function ensureMongoSeeded() {
           await Category.insertMany(template.categories || INITIAL_DB_STATE.categories).catch(() => {});
         }
 
+        const existingConfig = await StoreConfig.findOne().lean().catch(() => null);
+        const offersSeedMigration = await Migration.findOne({ key: 'offers_seed_v1' }).catch(() => null);
         const offerCount = await Offer.countDocuments().catch(() => 0);
-        if (offerCount === 0) {
+        if (offerCount === 0 && !offersSeedMigration && !existingConfig?.isInitialized) {
           await Offer.insertMany(template.offers || INITIAL_DB_STATE.offers).catch(() => {});
         }
+        if (!offersSeedMigration) {
+          await Migration.updateOne(
+            { key: 'offers_seed_v1' },
+            { $set: { key: 'offers_seed_v1', appliedAt: new Date() } },
+            { upsert: true }
+          ).catch(() => {});
+        }
 
-        const existingConfig = await StoreConfig.findOne().lean().catch(() => null);
         if (!existingConfig) {
           await StoreConfig.create({
             ...(template.storeConfig || INITIAL_DB_STATE.storeConfig),
@@ -1931,6 +1943,11 @@ export async function deleteOffer(id) {
 
   if (db) {
     const updated = await Offer.findOneAndUpdate({ id }, softDeleteFields, { returnDocument: 'after' }).lean();
+    await Migration.updateOne(
+      { key: 'offers_seed_v1' },
+      { $set: { key: 'offers_seed_v1', appliedAt: new Date() } },
+      { upsert: true }
+    ).catch(() => {});
     if (updated) {
       memoryCache.invalidateOffers();
       broadcastCatalogEvent(CATALOG_EVENTS.OFFER_DELETED, { id });
@@ -1943,6 +1960,7 @@ export async function deleteOffer(id) {
   const index = (jdb.offers || []).findIndex((o) => o.id === id);
   if (index === -1) return false;
   jdb.offers[index] = { ...jdb.offers[index], ...softDeleteFields };
+  jdb.isInitialized = true;
   writeJSONDB(jdb);
   memoryCache.invalidateOffers();
   broadcastCatalogEvent(CATALOG_EVENTS.OFFER_DELETED, { id });
@@ -2590,6 +2608,74 @@ export async function updateOrderStatus(id, status, sellerNotes = '') {
   writeJSONDB(jdb);
   broadcastCatalogEvent(CATALOG_EVENTS.ORDER_UPDATED, { order });
   return order;
+}
+
+export async function deleteOrder(id) {
+  const cleanId = String(id || '').trim();
+  if (!cleanId) {
+    throw new Error('Order ID is required');
+  }
+
+  const db = await connectToDatabase();
+  const existingOrder = db
+    ? await Order.findOne({ id: cleanId }).lean()
+    : (readJSONDB().orders || []).find((o) => o.id === cleanId);
+
+  if (!existingOrder) {
+    return null;
+  }
+
+  // Restore inventory if previously deducted and not yet restored
+  if (existingOrder.inventoryDeducted && !existingOrder.inventoryRestored) {
+    for (const item of existingOrder.items || []) {
+      const pId = item.productId || item.id;
+      const qty = Number(item.quantity) || 1;
+      await adjustProductStockDB(pId, qty).catch(() => {});
+    }
+  }
+
+  // Release any coupon usage tied to this order
+  if (existingOrder.couponCode) {
+    const codeUpper = String(existingOrder.couponCode).toUpperCase();
+    if (db) {
+      await CouponUsage.deleteMany({ orderId: cleanId }).catch(() => {});
+      await Offer.updateOne({ code: codeUpper, usageCount: { $gt: 0 } }, { $inc: { usageCount: -1 } }).catch(() => {});
+    }
+    const jdbCoupon = readJSONDB();
+    if (jdbCoupon.couponUsages) {
+      jdbCoupon.couponUsages = jdbCoupon.couponUsages.filter((u) => u.orderId !== cleanId);
+      const offIdx = (jdbCoupon.offers || []).findIndex((o) => (o.code || '').toUpperCase() === codeUpper);
+      if (offIdx !== -1 && (jdbCoupon.offers[offIdx].usageCount || 0) > 0) {
+        jdbCoupon.offers[offIdx].usageCount -= 1;
+      }
+      writeJSONDB(jdbCoupon);
+    }
+  }
+
+  if (db) {
+    const linkedConvs = await Conversation.find({ orderId: cleanId }).select('id').lean().catch(() => []);
+    const convIds = (linkedConvs || []).map((c) => c.id).filter(Boolean);
+    if (convIds.length > 0) {
+      await Message.deleteMany({ conversationId: { $in: convIds } }).catch(() => {});
+      await Conversation.deleteMany({ id: { $in: convIds } }).catch(() => {});
+    }
+    await Order.deleteOne({ id: cleanId });
+  }
+
+  const jdb = readJSONDB();
+  if (Array.isArray(jdb.orders)) {
+    jdb.orders = jdb.orders.filter((o) => o.id !== cleanId);
+  }
+  if (Array.isArray(jdb.conversations)) {
+    const removedConvIds = new Set(jdb.conversations.filter((c) => c.orderId === cleanId).map((c) => c.id));
+    jdb.conversations = jdb.conversations.filter((c) => c.orderId !== cleanId);
+    if (Array.isArray(jdb.messages) && removedConvIds.size > 0) {
+      jdb.messages = jdb.messages.filter((m) => !removedConvIds.has(m.conversationId));
+    }
+  }
+  writeJSONDB(jdb);
+  broadcastCatalogEvent(CATALOG_EVENTS.ORDER_UPDATED, { deletedId: cleanId });
+  return { deleted: true, id: cleanId };
 }
 
 // ─── UNIFIED CHAT & MESSAGING SYSTEM (ORDER & GENERAL CONVERSATIONS) ───────────

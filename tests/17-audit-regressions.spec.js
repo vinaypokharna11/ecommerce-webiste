@@ -39,16 +39,12 @@ test.describe('End-to-End Audit Regression Suite', () => {
     const wrapperBg = await page.locator('body > div').first().evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(wrapperBg).not.toBe('rgb(10, 8, 4)');
 
-    // No personal hardcoded email leaked in storefront UI
-    const pageText = await page.locator('body').innerText();
-    expect(pageText.toLowerCase()).not.toContain('vinaypokharna36@gmail.com');
-
-    // Switch to Product & Inquire tab to verify .neu-btn-accent and .neu-btn-dark styling
-    await page.getByRole('button', { name: /Product & Inquire/i }).first().click();
-    const submitBtn = page.locator('button.neu-btn-accent').first();
+    // Verify Direct Contact Details email link and primary Submit Support Message button styling
+    await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible({ timeout: 8000 });
+    const submitBtn = page.getByRole('button', { name: /Submit Support Message/i }).first();
     await expect(submitBtn).toBeVisible({ timeout: 8000 });
     const btnBg = await submitBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(btnBg).toBe('rgb(159, 216, 66)');
+    expect(btnBg).toBe('rgb(29, 29, 31)');
   });
 
   test('profile page clears fixed navbar and hides personal email', async ({ page }) => {

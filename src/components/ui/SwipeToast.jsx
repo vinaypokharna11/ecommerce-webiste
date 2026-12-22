@@ -1,9 +1,8 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react';
-import { HugeiconsIcon } from '@hugeicons/react';
-import { Cancel01Icon } from '@hugeicons/core-free-icons';
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
+import { X } from 'lucide-react';
 
 import './SwipeToast.css';
 
@@ -306,7 +305,7 @@ export default function SwipeToast({
             ) : null}
             {closeButton ? (
               <button type="button" className="swipe-toast__close" aria-label="Close" onClick={() => close('close')}>
-                <HugeiconsIcon icon={Cancel01Icon} size={12} strokeWidth={2.5} />
+                <X className="w-3 h-3 stroke-[2.5]" aria-hidden="true" />
               </button>
             ) : null}
             <i ref={fuseRef} className="swipe-toast__fuse" aria-hidden="true" />

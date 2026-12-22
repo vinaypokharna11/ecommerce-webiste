@@ -148,7 +148,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   // 1. Deterministic Initial States (Guarantees matching Server HTML and initial Client DOM)
   const [products, setProducts] = useState(() => initialData?.products || []);
   const [categories, setCategories] = useState(() => initialData?.categories || INITIAL_CATEGORIES);
-  const [offers, setOffers] = useState(() => initialData?.offers || DEFAULT_OFFERS);
+  const [offers, setOffers] = useState(() => (Array.isArray(initialData?.offers) ? initialData.offers : []));
   const [storeConfig, setStoreConfig] = useState(() => initialData?.storeConfig || DEFAULT_STORE_CONFIG);
   const [exploreSection, setExploreSection] = useState(() => initialData?.exploreSection || DEFAULT_EXPLORE_SECTION);
   const [heroShowcase, setHeroShowcase] = useState(() => initialData?.heroShowcase || DEFAULT_HERO_SHOWCASE);
@@ -159,6 +159,9 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   ]);
 
   const isHydratedRef = useRef(false);
+  const adminOffersScopeRef = useRef(false);
+  const offersRef = useRef(offers);
+  offersRef.current = offers;
 
   // Synchronize states if initialData updates from server
   useEffect(() => {
@@ -268,7 +271,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   // Fetch full live catalog from single unified backend endpoint
   const fetchCatalogData = useCallback(async () => {
     try {
-      const res = await fetch('/api/catalog');
+      const res = await fetch('/api/catalog', { cache: 'no-store' });
       const data = await res.json();
 
       if (data?.success) {
@@ -278,7 +281,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
         if (Array.isArray(data.categories)) {
           setCategories(data.categories);
         }
-        if (Array.isArray(data.offers)) {
+        if (Array.isArray(data.offers) && !adminOffersScopeRef.current) {
           setOffers(data.offers);
         }
         if (data.storeConfig) {
@@ -1065,6 +1068,25 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   }, [getAuthHeaders, broadcastLocal, logActivity]);
 
   // ─────────────────── Offers Actions ───────────────────
+  const fetchAdminOffers = useCallback(async () => {
+    adminOffersScopeRef.current = true;
+    try {
+      const res = await fetch('/api/offers', {
+        headers: getAuthHeaders(),
+        credentials: 'include',
+        cache: 'no-store',
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success && Array.isArray(data.offers)) {
+        setOffers(data.offers);
+        return { success: true, offers: data.offers };
+      }
+      return { success: false, error: data?.error || 'Failed to load offers' };
+    } catch (err) {
+      return { success: false, error: err?.message || 'Network error while loading offers' };
+    }
+  }, [getAuthHeaders]);
+
   const addOffer = useCallback(async (offerData) => {
     const id = offerData.id || `offer-${Date.now()}`;
     const newOffer = {
@@ -1081,24 +1103,32 @@ export const CatalogProvider = ({ children, initialData = null }) => {
       icon: offerData.icon || '🎁',
     };
     setOffers((prev) => [newOffer, ...prev.filter((o) => o.id !== newOffer.id)]);
-    broadcastLocal('OFFER_CREATED', { offer: newOffer });
-    logActivity(`Created promo offer "${newOffer.code}" (${newOffer.title})`, 'offer', 'Tag');
 
     try {
       const res = await fetch('/api/offers', {
         method: 'POST',
         headers: getAuthHeaders(),
+        credentials: 'include',
         body: JSON.stringify(newOffer),
       });
-      const data = await res.json();
-      if (data.success && data.offer) {
-        setOffers((prev) => [data.offer, ...prev.filter((o) => o.id !== newOffer.id && o.id !== data.offer.id)]);
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success || !data?.offer) {
+        setOffers((prev) => prev.filter((o) => o.id !== newOffer.id));
+        return { success: false, error: data?.error || `Failed to create offer (${res.status})` };
       }
-    } catch (e) {}
-    return newOffer;
+
+      setOffers((prev) => [data.offer, ...prev.filter((o) => o.id !== newOffer.id && o.id !== data.offer.id)]);
+      broadcastLocal('OFFER_CREATED', { offer: data.offer });
+      logActivity(`Created promo offer "${data.offer.code}" (${data.offer.title})`, 'offer', 'Tag');
+      return { success: true, offer: data.offer };
+    } catch (e) {
+      setOffers((prev) => prev.filter((o) => o.id !== newOffer.id));
+      return { success: false, error: e?.message || 'Network error while creating offer' };
+    }
   }, [getAuthHeaders, broadcastLocal, logActivity]);
 
   const updateOffer = useCallback(async (id, updatedFields) => {
+    const previousOffer = (offersRef.current || []).find((o) => o.id === id) || null;
     let mergedOffer = null;
     setOffers((prev) =>
       prev.map((o) => {
@@ -1109,73 +1139,102 @@ export const CatalogProvider = ({ children, initialData = null }) => {
         return o;
       })
     );
-    if (mergedOffer) {
-      broadcastLocal('OFFER_UPDATED', { offer: mergedOffer });
-    }
-    logActivity(`Updated offer "${updatedFields.code || id}"`, 'offer', 'Edit3');
 
     try {
-      await fetch(`/api/offers/${id}`, {
+      const res = await fetch(`/api/offers/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(),
+        credentials: 'include',
         body: JSON.stringify(updatedFields),
       });
-    } catch (e) {}
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        if (previousOffer) {
+          setOffers((prev) => prev.map((o) => (o.id === id ? previousOffer : o)));
+        }
+        return { success: false, error: data?.error || `Failed to update offer (${res.status})` };
+      }
+      const savedOffer = data.offer || mergedOffer;
+      if (savedOffer) {
+        setOffers((prev) => prev.map((o) => (o.id === id ? { ...o, ...savedOffer } : o)));
+        broadcastLocal('OFFER_UPDATED', { offer: savedOffer });
+      }
+      logActivity(`Updated offer "${updatedFields.code || id}"`, 'offer', 'Edit3');
+      return { success: true, offer: savedOffer };
+    } catch (e) {
+      if (previousOffer) {
+        setOffers((prev) => prev.map((o) => (o.id === id ? previousOffer : o)));
+      }
+      return { success: false, error: e?.message || 'Network error while updating offer' };
+    }
   }, [getAuthHeaders, broadcastLocal, logActivity]);
 
   const deleteOffer = useCallback(async (id) => {
-    let codeName = id;
-    setOffers((prev) => {
-      const target = prev.find((o) => o.id === id);
-      if (target) codeName = target.code || target.id;
-      return prev.filter((o) => o.id !== id);
-    });
-    broadcastLocal('OFFER_DELETED', { id });
-    logActivity(`Deleted offer "${codeName}"`, 'delete', 'Trash2');
+    const previousOffers = offersRef.current || [];
+    const target = previousOffers.find((o) => o.id === id);
+    const codeName = target ? (target.code || target.id) : id;
+
+    setOffers((prev) => prev.filter((o) => o.id !== id));
 
     try {
-      await fetch(`/api/offers/${id}`, {
+      const res = await fetch(`/api/offers/${encodeURIComponent(id)}`, {
         method: 'DELETE',
         headers: getAuthHeaders(),
+        credentials: 'include',
+        keepalive: true,
       });
-    } catch (e) {}
+      const data = await res.json().catch(() => null);
+      if (!res.ok && res.status !== 404) {
+        setOffers(previousOffers);
+        return { success: false, error: data?.error || `Failed to delete offer (${res.status})` };
+      }
+      broadcastLocal('OFFER_DELETED', { id });
+      logActivity(`Deleted offer "${codeName}"`, 'delete', 'Trash2');
+      return { success: true };
+    } catch (e) {
+      setOffers(previousOffers);
+      return { success: false, error: e?.message || 'Network error while deleting offer' };
+    }
   }, [getAuthHeaders, broadcastLocal, logActivity]);
 
   const toggleOfferActive = useCallback(async (id) => {
-    let nextVal = false;
-    let targetOffer = null;
-    setOffers((prev) =>
-      prev.map((o) => {
-        if (o.id === id) {
-          nextVal = !o.isActive;
-          logActivity(`${nextVal ? 'Activated' : 'Paused'} offer "${o.code}"`, 'offer', 'ToggleRight');
-          targetOffer = {
-            ...o,
-            isActive: nextVal,
-            status: nextVal ? 'ACTIVE' : 'PAUSED',
-          };
-          return targetOffer;
-        }
-        return o;
-      })
-    );
+    const previousOffer = (offersRef.current || []).find((o) => o.id === id) || null;
+    const nextVal = previousOffer ? !previousOffer.isActive : true;
+    const targetOffer = previousOffer
+      ? { ...previousOffer, isActive: nextVal, status: nextVal ? 'ACTIVE' : 'PAUSED' }
+      : null;
 
     if (targetOffer) {
-      broadcastLocal('OFFER_UPDATED', { offer: targetOffer });
+      setOffers((prev) => prev.map((o) => (o.id === id ? targetOffer : o)));
     }
 
     try {
-      const res = await fetch(`/api/offers/${id}`, {
+      const res = await fetch(`/api/offers/${encodeURIComponent(id)}`, {
         method: 'PUT',
         headers: getAuthHeaders(),
+        credentials: 'include',
         body: JSON.stringify({ isActive: nextVal, status: nextVal ? 'ACTIVE' : 'PAUSED' }),
       });
-      const data = await res.json();
-      if (data.success && data.offer) {
-        setOffers((prev) => prev.map((o) => (o.id === id ? { ...o, ...data.offer } : o)));
-        broadcastLocal('OFFER_UPDATED', { offer: data.offer });
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        if (previousOffer) {
+          setOffers((prev) => prev.map((o) => (o.id === id ? previousOffer : o)));
+        }
+        return { success: false, error: data?.error || `Failed to update offer (${res.status})` };
       }
-    } catch (e) {}
+      const saved = data.offer || targetOffer;
+      if (saved) {
+        setOffers((prev) => prev.map((o) => (o.id === id ? { ...o, ...saved } : o)));
+        broadcastLocal('OFFER_UPDATED', { offer: saved });
+      }
+      logActivity(`${nextVal ? 'Activated' : 'Paused'} offer "${previousOffer?.code || id}"`, 'offer', 'ToggleRight');
+      return { success: true, offer: saved };
+    } catch (e) {
+      if (previousOffer) {
+        setOffers((prev) => prev.map((o) => (o.id === id ? previousOffer : o)));
+      }
+      return { success: false, error: e?.message || 'Network error while toggling offer' };
+    }
   }, [getAuthHeaders, broadcastLocal, logActivity]);
 
   // ─────────────────── Store Settings & Master Seed Actions ───────────────────
@@ -1650,6 +1709,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
     updateOffer,
     deleteOffer,
     toggleOfferActive,
+    fetchAdminOffers,
     updateStoreConfig,
     exploreSection,
     updateExploreSection,
@@ -1702,6 +1762,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
     updateOffer,
     deleteOffer,
     toggleOfferActive,
+    fetchAdminOffers,
     updateStoreConfig,
     exploreSection,
     updateExploreSection,

@@ -440,9 +440,9 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
         >
           <div className="flex flex-col md:grid md:grid-cols-12 md:gap-7 lg:gap-10 items-start md:items-center">
 
-            {/* ── MOBILE GALLERY (Compact half-screen height, clean fit) ── */}
+            {/* ── MOBILE GALLERY ── */}
             <div
-              className="md:hidden relative w-full h-[230px] xs:h-[260px] sm:h-[300px] bg-[#F5F5F7] overflow-hidden select-none"
+              className="md:hidden relative w-full h-[340px] xs:h-[380px] sm:h-[430px] bg-[#F5F5F7] overflow-hidden select-none"
               onTouchStart={handleTouchStart}
               onTouchEnd={handleTouchEnd}
             >
@@ -538,14 +538,14 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
               </button>
             </div>
 
-            {/* ── DESKTOP & TABLET GALLERY (Compact Half-Size Framing) ── */}
-            <div className="hidden md:flex md:col-span-5 lg:col-span-5 gap-3 w-full items-start justify-center">
+            {/* ── DESKTOP & TABLET GALLERY ── */}
+            <div className="hidden md:flex md:col-span-6 lg:col-span-6 gap-3.5 w-full items-start justify-center">
               {/* Vertical Thumbnail Strip */}
               {allImages.length > 1 && (
-                <div className="w-14 lg:w-16 shrink-0 flex flex-col items-center gap-2">
+                <div className="w-16 lg:w-[72px] shrink-0 flex flex-col items-center gap-2">
                   <div
                     ref={thumbRailRef}
-                    className="flex flex-col gap-2 max-h-[340px] lg:max-h-[380px] overflow-y-auto no-scrollbar w-full"
+                    className="flex flex-col gap-2 max-h-[420px] lg:max-h-[500px] overflow-y-auto no-scrollbar w-full"
                     aria-label="Product thumbnails"
                   >
                     {allImages.map((imgUrl, idx) => {
@@ -588,11 +588,11 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                 </div>
               )}
 
-              {/* Compact Main Image Stage (Half Height/Width, No Cropping) */}
+              {/* Main Image Stage */}
               <div
                 onMouseMove={handleMouseMoveZoom}
                 onMouseLeave={() => setIsDesktopHoverZoom(false)}
-                className="relative w-full max-w-[300px] lg:max-w-[360px] h-[280px] md:h-[310px] lg:h-[360px] rounded-2xl bg-[#F5F5F7] overflow-hidden border border-black/[0.06] group select-none"
+                className="relative w-full max-w-[440px] lg:max-w-[520px] h-[380px] md:h-[430px] lg:h-[500px] rounded-2xl bg-[#F5F5F7] overflow-hidden border border-black/[0.06] group select-none"
               >
                 <Image
                   src={activeImage}
@@ -601,13 +601,13 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                   preload
                   loading="eager"
                   fetchPriority="high"
-                  sizes="(max-width: 1024px) 320px, 360px"
+                  sizes="(max-width: 1024px) 440px, 520px"
                   style={
                     isDesktopHoverZoom
                       ? { transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`, transform: 'scale(1.85)' }
                       : undefined
                   }
-                  className={`object-contain p-3 transition-transform duration-300 ease-out ${
+                  className={`object-contain p-2 transition-transform duration-300 ease-out ${
                     isDesktopHoverZoom ? 'cursor-zoom-out' : 'cursor-zoom-in'
                   }`}
                   onClick={() => setIsDesktopHoverZoom((prev) => !prev)}
@@ -657,7 +657,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
             </div>
 
             {/* ── PRODUCT INFORMATION & PURCHASE PANEL (Mobile + Tablet + Desktop) ── */}
-            <div className="w-full md:col-span-7 lg:col-span-7 -mt-4 md:mt-0 relative z-20 bg-white rounded-t-[26px] md:rounded-none px-4 pt-4 pb-6 md:px-0 md:py-0 space-y-3 md:space-y-3.5">
+            <div className="w-full md:col-span-6 lg:col-span-6 -mt-4 md:mt-0 relative z-20 bg-white rounded-t-[26px] md:rounded-none px-4 pt-4 pb-6 md:px-0 md:py-0 space-y-3 md:space-y-3.5">
 
               {/* Badges Row */}
               {(product.badge || computedDiscount > 0 || product.categoryName || product.stockStatus === 'low_stock') && (
@@ -1215,13 +1215,13 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                     setIsLightboxOpen(true);
                   }}
                   aria-label={`View detail photo of ${product.name}`}
-                  className="relative w-full max-w-[340px] h-[200px] sm:h-[230px] rounded-2xl overflow-hidden bg-[#F5F5F7] border border-black/[0.06] group block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
+                  className="relative w-full max-w-[460px] h-[240px] sm:h-[280px] rounded-2xl overflow-hidden bg-[#F5F5F7] border border-black/[0.06] group block cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
                 >
                   <Image
                     src={allImages[1]}
                     alt={`${product.name} detail view`}
                     fill
-                    sizes="(max-width: 1024px) 100vw, 340px"
+                    sizes="(max-width: 1024px) 100vw, 460px"
                     className="object-contain p-2 group-hover:scale-103 transition-transform duration-500"
                   />
                 </button>

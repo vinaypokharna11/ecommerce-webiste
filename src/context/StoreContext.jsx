@@ -8,6 +8,7 @@ import { ShareProductModal } from '@/components/product/ShareProductModal';
 import { getProductAvailableSizes } from '@/utils/productOptions';
 
 const StoreContext = createContext(null);
+const GUEST_CART_SESSION_KEY = 'nakoda_guest_cart_v1';
 
 export const StoreProvider = ({ children }) => {
   const { user, openAuthModal } = useAuth();
@@ -23,6 +24,9 @@ export const StoreProvider = ({ children }) => {
 
   const prevUserRef = useRef(user);
   const isCartSyncedWithBackendRef = useRef(false);
+  const pendingGuestCartRef = useRef(null);
+  const cartItemsRef = useRef(cartItems);
+  cartItemsRef.current = cartItems;
   const lastToastRef = useRef({ key: '', ts: 0 });
   const productsRef = useRef(products);
   productsRef.current = products;
@@ -54,12 +58,42 @@ export const StoreProvider = ({ children }) => {
           setRecentlyViewedIds(JSON.parse(savedRecent));
         } catch {}
       }
+
+      if (!user && typeof sessionStorage !== 'undefined') {
+        const savedGuestCart = sessionStorage.getItem(GUEST_CART_SESSION_KEY);
+        if (savedGuestCart) {
+          try {
+            const parsed = JSON.parse(savedGuestCart);
+            if (parsed && typeof parsed === 'object' && Object.keys(parsed).length > 0) {
+              setCartItems((prev) => ({ ...parsed, ...prev }));
+            }
+          } catch {}
+        }
+      }
     } catch (e) {
       console.warn('Failed to load user activity storage', e);
     } finally {
       setIsClientStorageLoaded(true);
     }
   }, []);
+
+  // Persist guest cart across full-page navigations/reloads until login or logout
+  useEffect(() => {
+    if (!isClientStorageLoaded || user || typeof sessionStorage === 'undefined') return;
+    try {
+      const activeGuestItems = {};
+      Object.entries(cartItems || {}).forEach(([id, item]) => {
+        if (item && Number(item.quantity) > 0) {
+          activeGuestItems[id] = item;
+        }
+      });
+      if (Object.keys(activeGuestItems).length > 0) {
+        sessionStorage.setItem(GUEST_CART_SESSION_KEY, JSON.stringify(activeGuestItems));
+      } else {
+        sessionStorage.removeItem(GUEST_CART_SESSION_KEY);
+      }
+    } catch {}
+  }, [cartItems, user, isClientStorageLoaded]);
 
   // Persist recently viewed history
   useEffect(() => {
@@ -69,17 +103,19 @@ export const StoreProvider = ({ children }) => {
     } catch {}
   }, [recentlyViewedIds, isClientStorageLoaded]);
 
-  // Isolate user sessions cleanly on login/logout/user-switch
+  // Isolate user sessions cleanly on login/logout/user-switch while preserving guest-added cart items on sign-in
   useEffect(() => {
     const prevUserId = prevUserRef.current ? (prevUserRef.current.id || prevUserRef.current._id || prevUserRef.current.email) : null;
     const currentUserId = user ? (user.id || user._id || user.email) : null;
 
     if (prevUserId && !currentUserId) {
+      pendingGuestCartRef.current = null;
       setCartItems({});
       setWishlist({});
       setOrders([]);
       isCartSyncedWithBackendRef.current = false;
       try {
+        if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(GUEST_CART_SESSION_KEY);
         localStorage.removeItem('nakoda_cart_v2');
         localStorage.removeItem('nakoda_wishlist_v2');
         localStorage.removeItem('nakoda_orders_v2');
@@ -87,11 +123,39 @@ export const StoreProvider = ({ children }) => {
         localStorage.removeItem(`nakoda_wishlist_${prevUserId}`);
       } catch {}
     } else if (prevUserId !== currentUserId && currentUserId) {
-      setCartItems({});
-      setOrders([]);
       if (prevUserId) {
+        // Direct account switch: enforce strict isolation
+        pendingGuestCartRef.current = null;
+        setCartItems({});
         setWishlist({});
+        try {
+          if (typeof sessionStorage !== 'undefined') sessionStorage.removeItem(GUEST_CART_SESSION_KEY);
+        } catch {}
+      } else {
+        // Guest -> Authenticated login: snapshot guest cart items so they are preserved into checkout
+        const guestSnapshot = {};
+        try {
+          if (typeof sessionStorage !== 'undefined') {
+            const rawSession = sessionStorage.getItem(GUEST_CART_SESSION_KEY);
+            if (rawSession) {
+              const parsed = JSON.parse(rawSession);
+              if (parsed && typeof parsed === 'object') {
+                Object.entries(parsed).forEach(([id, item]) => {
+                  if (item && Number(item.quantity) > 0) guestSnapshot[id] = item;
+                });
+              }
+            }
+            sessionStorage.removeItem(GUEST_CART_SESSION_KEY);
+          }
+        } catch {}
+        Object.entries(cartItemsRef.current || {}).forEach(([id, item]) => {
+          if (item && Number(item.quantity) > 0) {
+            guestSnapshot[id] = item;
+          }
+        });
+        pendingGuestCartRef.current = Object.keys(guestSnapshot).length > 0 ? guestSnapshot : null;
       }
+      setOrders([]);
       isCartSyncedWithBackendRef.current = false;
     }
 
@@ -125,32 +189,64 @@ export const StoreProvider = ({ children }) => {
       .then((res) => res.json())
       .then((data) => {
         if (!isMounted) return;
+        const freshCart = {};
         if (data.success && data.cart && Array.isArray(data.cart.items)) {
-          const freshCart = {};
           data.cart.items.forEach((it) => {
             if (it.productId) {
               const catalogProd = (productsRef.current || []).find((p) => p.id === it.productId);
+              const resolvedPrice =
+                catalogProd && Number(catalogProd.price) > 0
+                  ? Number(catalogProd.price)
+                  : (typeof it.price === 'number' && it.price > 0 ? it.price : Number(it.price) || 0);
               freshCart[it.productId] = {
                 ...(catalogProd || {}),
                 id: it.productId,
                 productId: it.productId,
                 name: catalogProd ? catalogProd.name : (it.name || 'Product'),
-                price: typeof it.price === 'number' && it.price > 0 ? it.price : (catalogProd ? catalogProd.price : 0),
-                image: catalogProd ? catalogProd.image : (it.image || ''),
-                quantity: Math.max(1, Math.min(99, it.quantity || 1)),
+                price: resolvedPrice,
+                image: (catalogProd && (catalogProd.image || catalogProd.images?.[0])) || it.image || '',
+                category: catalogProd?.category || it.category || '',
+                categoryName: catalogProd?.categoryName || it.categoryName || '',
+                quantity: Math.max(1, Math.min(99, parseInt(it.quantity, 10) || 1)),
                 selectedColor: it.selectedColor || '',
                 selectedSize: it.selectedSize || '',
               };
             }
           });
-          setCartItems(freshCart);
-        } else {
-          setCartItems({});
         }
+
+        const guestItems = pendingGuestCartRef.current;
+        pendingGuestCartRef.current = null;
+
+        if (guestItems && Object.keys(guestItems).length > 0) {
+          const mergedCart = { ...freshCart };
+          Object.entries(guestItems).forEach(([prodId, gItem]) => {
+            const existing = mergedCart[prodId];
+            if (existing) {
+              const catalogProd = (productsRef.current || []).find((p) => p.id === prodId);
+              const maxStock = catalogProd && typeof catalogProd.stockCount === 'number' ? Math.max(1, catalogProd.stockCount) : 99;
+              mergedCart[prodId] = {
+                ...existing,
+                ...gItem,
+                price: Number(gItem.price) > 0 ? Number(gItem.price) : (existing.price || 0),
+                quantity: Math.min(maxStock, Math.max(1, (existing.quantity || 0) + (gItem.quantity || 1))),
+              };
+            } else {
+              mergedCart[prodId] = gItem;
+            }
+          });
+          setCartItems(mergedCart);
+        } else {
+          setCartItems(freshCart);
+        }
+
         isCartSyncedWithBackendRef.current = true;
       })
       .catch(() => {
-        if (isMounted) isCartSyncedWithBackendRef.current = true;
+        if (!isMounted) return;
+        // Preserve any guest items already in memory on network failure
+        pendingGuestCartRef.current = null;
+        isCartSyncedWithBackendRef.current = true;
       });
 
     return () => {

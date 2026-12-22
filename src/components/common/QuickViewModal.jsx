@@ -72,12 +72,42 @@ export const QuickViewModal = ({
       setShowSizeWarning(false);
       setShowColorWarning(false);
       setLiveReviewStats(null);
-      const allImgs = Array.isArray(product.images) && product.images.length > 0
-        ? product.images
-        : (product.image ? [product.image] : []);
-      setActiveImage(allImgs[0] || product.image || '/assets/images/prod_backpack.jpg');
+      const rawImgs = [];
+      if (product.image && typeof product.image === 'string' && product.image.trim()) {
+        rawImgs.push(product.image.trim());
+      }
+      if (Array.isArray(product.images)) {
+        for (const img of product.images) {
+          if (img && typeof img === 'string' && img.trim() && !rawImgs.includes(img.trim())) {
+            rawImgs.push(img.trim());
+          }
+        }
+      }
+      setActiveImage(rawImgs[0] || product.image || '/assets/images/prod_backpack.jpg');
     }
   }, [product, cartQuantity]);
+
+  const quickViewImages = React.useMemo(() => {
+    if (!product) return [];
+    const raw = [];
+    if (product.image && typeof product.image === 'string' && product.image.trim()) {
+      raw.push(product.image.trim());
+    }
+    if (Array.isArray(product.images)) {
+      for (const img of product.images) {
+        if (img && typeof img === 'string' && img.trim() && !raw.includes(img.trim())) {
+          raw.push(img.trim());
+        }
+      }
+    }
+    return raw.length > 0 ? raw : ['/assets/images/prod_backpack.jpg'];
+  }, [product]);
+
+  const activeImageIdx = React.useMemo(() => {
+    if (!quickViewImages.length) return 0;
+    const found = quickViewImages.indexOf(activeImage);
+    return found >= 0 ? found : 0;
+  }, [quickViewImages, activeImage]);
 
   const isClosingViaBackRef = useRef(false);
   const modalContainerRef = useRef(null);
@@ -371,13 +401,13 @@ export const QuickViewModal = ({
                   </div>
 
                   {/* Multi-Image Thumbnails in QuickView */}
-                  {Array.isArray(product.images) && product.images.length > 1 && (
+                  {quickViewImages.length > 1 && (
                     <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                      {product.images.map((imgUrl, i) => {
-                        const isSelected = (activeImage || product.image) === imgUrl;
+                      {quickViewImages.map((imgUrl, i) => {
+                        const isSelected = i === activeImageIdx;
                         return (
                           <button
-                            key={i}
+                            key={`${imgUrl}-${i}`}
                             type="button"
                             onClick={() => setActiveImage(imgUrl)}
                             className={`relative w-12 h-12 rounded-lg overflow-hidden shrink-0 bg-[#F5F5F7] border-2 transition-all cursor-pointer ${

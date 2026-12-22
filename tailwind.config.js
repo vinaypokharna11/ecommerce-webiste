@@ -1,5 +1,3 @@
-import daisyui from 'daisyui';
-
 /** @type {import('tailwindcss').Config} */
 export default {
   content: [
@@ -87,31 +85,5 @@ export default {
       }
     },
   },
-  plugins: [
-    daisyui,
-  ],
-  daisyui: {
-    themes: [
-      {
-        nakodaTheme: {
-          "primary": "#9FD842",
-          "primary-content": "#171717",
-          "secondary": "#171717",
-          "secondary-content": "#FFFFFF",
-          "accent": "#9FD842",
-          "neutral": "#171717",
-          "base-100": "#FFFFFF",
-          "base-200": "#EEEEEC",
-          "base-300": "#F5F5F3",
-          "info": "#3ABFF8",
-          "success": "#36D399",
-          "warning": "#FBBD23",
-          "error": "#F87272",
-        },
-      },
-    ],
-    base: false,
-    styled: true,
-    utils: true,
-  },
+  plugins: [],
 }

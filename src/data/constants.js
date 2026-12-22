@@ -125,9 +125,9 @@ export const FAQS_DATA = [
   },
   {
     question: 'Can I place bulk or customized corporate orders?',
-    answer: 'Yes! Use the Custom / Bulk Inquiry form below. We provide wholesale tiered discounts, custom branding, and specialized festive gift hamper packing for corporate clients and wedding events.',
+    answer: 'Yes! Send us a message using the Contact form above or chat with our team directly on WhatsApp for wholesale tiered discounts and custom bulk pricing.',
     q: 'Can I place bulk or customized corporate orders?',
-    a: 'Yes! Use the Custom / Bulk Inquiry form below. We provide wholesale tiered discounts, custom branding, and specialized festive gift hamper packing for corporate clients and wedding events.',
+    a: 'Yes! Send us a message using the Contact form above or chat with our team directly on WhatsApp for wholesale tiered discounts and custom bulk pricing.',
     category: 'Ordering & Inquiries',
   },
   {

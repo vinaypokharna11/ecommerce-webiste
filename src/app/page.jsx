@@ -71,7 +71,6 @@ function StorefrontContent() {
   });
   const [selectedCategory, setSelectedCategory] = useState(() => categoryParam || 'all');
   const [quickViewProduct, setQuickViewProduct] = useState(null);
-  const [inquiryProduct, setInquiryProduct] = useState(null);
 
   const {
     cartItems,
@@ -167,7 +166,6 @@ function StorefrontContent() {
     }
     const routableTabs = ['home', 'catalog', 'offers', 'contact', 'cart', 'wishlist', 'profile'];
     if (routableTabs.includes(id)) {
-      if (id !== 'contact') setInquiryProduct(null);
       setActiveTab(id);
       const newUrl = id === 'home' ? '/' : `/?tab=${id}`;
       if (typeof window !== 'undefined') {
@@ -181,16 +179,6 @@ function StorefrontContent() {
         document.body.scrollTop = 0;
       }
     }
-  };
-
-  // Product inquiry jump handler
-  const handleOpenProductInquiry = (product) => {
-    setInquiryProduct(product);
-    setActiveTab('contact');
-    if (typeof window !== 'undefined') {
-      window.history.pushState({ tab: 'contact' }, '', `/?tab=contact&product=${product?.id || ''}`);
-    }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Category click interaction on Home page (navigates to catalog filtered by category)
@@ -360,7 +348,6 @@ function StorefrontContent() {
             onUpdateSize={handleUpdateSize}
             onToggleFavorite={handleToggleFavorite}
             onQuickView={handleQuickView}
-            onInquire={handleOpenProductInquiry}
             onNotify={addToast}
           />
         )}
@@ -370,12 +357,7 @@ function StorefrontContent() {
         )}
 
         {activeTab === 'contact' && (
-          <ContactInquirePage
-            initialMode={inquiryProduct ? 'inquire' : 'contact'}
-            selectedProduct={inquiryProduct}
-            onNotify={addToast}
-            onExploreCatalog={() => handleExploreCatalog('all')}
-          />
+          <ContactInquirePage onNotify={addToast} />
         )}
 
         {(activeTab === 'cart' || activeTab === 'wishlist') && (

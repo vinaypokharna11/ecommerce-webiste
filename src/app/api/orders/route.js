@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getOrders, createOrder, updateOrderStatus, getStoreConfig } from '@/lib/db';
+import { getOrders, createOrder, updateOrderStatus, deleteOrder, getStoreConfig } from '@/lib/db';
 import { sendOrderConfirmationEmail, sendAdminNewOrderNotification } from '@/lib/email';
 import { verifyAdminAuth, verifyCustomerAuth, unauthorizedResponse } from '@/lib/auth';
 import { checkRateLimit, getClientIp, rateLimitExceededResponse } from '@/lib/rateLimit';
@@ -119,5 +119,34 @@ export async function PUT(request) {
     return NextResponse.json({ success: true, order: updated });
   } catch (error) {
     return NextResponse.json({ success: false, error: error.message }, { status: 400 });
+  }
+}
+
+export async function DELETE(request) {
+  try {
+    const admin = verifyAdminAuth(request);
+    if (!admin) {
+      return unauthorizedResponse('Admin authentication required to remove orders');
+    }
+
+    const { searchParams } = new URL(request.url);
+    let id = searchParams.get('id');
+    if (!id) {
+      const body = await request.json().catch(() => null);
+      id = body?.id;
+    }
+
+    if (!id || !String(id).trim()) {
+      return NextResponse.json({ success: false, error: 'Order ID is required' }, { status: 400 });
+    }
+
+    const result = await deleteOrder(String(id).trim());
+    if (!result) {
+      return NextResponse.json({ success: false, error: 'Order not found' }, { status: 404 });
+    }
+
+    return NextResponse.json({ success: true, deletedId: result.id });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error.message || 'Failed to delete order' }, { status: 500 });
   }
 }

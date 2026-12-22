@@ -28,6 +28,7 @@ import {
   ExternalLink,
   FileText,
   MessageSquare,
+  Trash2,
 } from 'lucide-react';
 import { orderService } from '@/services/orderService';
 import { useCatalog } from '@/context/CatalogContext';
@@ -54,6 +55,7 @@ export const AdminOrders = ({ adminUser }) => {
   // Modals
   const [selectedOrderForDetails, setSelectedOrderForDetails] = useState(null);
   const [orderToReject, setOrderToReject] = useState(null);
+  const [orderToDelete, setOrderToDelete] = useState(null);
   const [rejectionReason, setRejectionReason] = useState('');
   const [customRejectionNote, setCustomRejectionNote] = useState('');
 
@@ -235,6 +237,38 @@ export const AdminOrders = ({ adminUser }) => {
     } catch (err) {
       console.error('Reject order error:', err);
       setActionError(err.message || 'Error rejecting order');
+    } finally {
+      setProcessingOrderId(null);
+      setTimeout(() => setActionSuccess(null), 4000);
+    }
+  };
+
+  // Permanently Remove Order Handler
+  const handleConfirmDelete = async () => {
+    if (!orderToDelete) return;
+    const targetId = orderToDelete.id;
+    setProcessingOrderId(targetId);
+    setActionError(null);
+    setActionSuccess(null);
+
+    try {
+      const res = await orderService.deleteOrder(targetId);
+      if (res && res.success) {
+        setOrders((prev) => prev.filter((o) => o.id !== targetId));
+        if (selectedOrderForDetails?.id === targetId) {
+          setSelectedOrderForDetails(null);
+        }
+        if (chatOrder?.id === targetId) {
+          setChatOrder(null);
+        }
+        setOrderToDelete(null);
+        setActionSuccess(`Order ${targetId} removed successfully.`);
+      } else {
+        throw new Error(res?.error || 'Failed to remove order');
+      }
+    } catch (err) {
+      console.error('Delete order error:', err);
+      setActionError(err.message || 'Error removing order');
     } finally {
       setProcessingOrderId(null);
       setTimeout(() => setActionSuccess(null), 4000);
@@ -697,7 +731,7 @@ export const AdminOrders = ({ adminUser }) => {
                     </div>
 
                     {/* Contextual Actions */}
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div className="flex items-center flex-wrap gap-2 w-full sm:w-auto sm:justify-end">
                       <button
                         onClick={() => setSelectedOrderForDetails(order)}
                         className="px-3 py-2 rounded-xl bg-[#EEEEEC] hover:bg-[#E3DFD5] text-[#171717] font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs"
@@ -778,6 +812,18 @@ export const AdminOrders = ({ adminUser }) => {
                           <option value="cancelled">Cancel Order</option>
                         </select>
                       )}
+
+                      <button
+                        type="button"
+                        onClick={() => setOrderToDelete(order)}
+                        disabled={isProcessingThis}
+                        aria-label={`Remove order ${order.id}`}
+                        title="Remove order"
+                        className="px-3 py-2 rounded-xl bg-white hover:bg-rose-50 text-[#666666] hover:text-rose-600 font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer border border-black/10 hover:border-rose-200 disabled:opacity-50"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Remove</span>
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -1080,7 +1126,16 @@ export const AdminOrders = ({ adminUser }) => {
                     <span>Chat With Customer</span>
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setOrderToDelete(selectedOrderForDetails)}
+                      disabled={processingOrderId === selectedOrderForDetails.id}
+                      className="px-3.5 py-2.5 rounded-xl bg-white hover:bg-rose-50 text-rose-600 font-bold text-xs border border-rose-200 flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Remove Order</span>
+                    </button>
                     {(selectedOrderForDetails.status || 'pending').toLowerCase() === 'pending' && (
                       <>
                         <button
@@ -1109,6 +1164,71 @@ export const AdminOrders = ({ adminUser }) => {
                       </>
                     )}
                   </div>
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
+
+      {/* ── Modal: Order Removal Confirmation ── */}
+      <AnimatePresence>
+        {orderToDelete && (
+          <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.95 }}
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="delete-order-title"
+              className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-black/10"
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-black/10">
+                <div className="flex items-center gap-2 text-rose-600">
+                  <Trash2 className="w-5 h-5" />
+                  <h3 id="delete-order-title" className="font-extrabold text-base text-[#171717]">
+                    Remove Order {orderToDelete.id}
+                  </h3>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setOrderToDelete(null)}
+                  aria-label="Close remove confirmation"
+                  className="p-1 rounded-lg text-[#777777] hover:bg-[#EEEEEC] cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="mt-4 space-y-4">
+                <p className="text-xs text-[#555555] leading-relaxed">
+                  Are you sure you want to permanently remove order <strong>{orderToDelete.id}</strong> for{' '}
+                  <strong>{orderToDelete.customerName}</strong> ({currency}
+                  {(Number(orderToDelete.amount) || 0).toLocaleString()})? Any deducted stock or coupon usage will be safely restored.
+                </p>
+
+                <div className="flex items-center justify-end gap-2.5 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setOrderToDelete(null)}
+                    className="px-4 py-2.5 rounded-xl bg-[#EEEEEC] hover:bg-[#E3DFD5] text-[#171717] font-bold text-xs cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleConfirmDelete}
+                    disabled={processingOrderId === orderToDelete.id}
+                    className="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    {processingOrderId === orderToDelete.id ? (
+                      <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="w-3.5 h-3.5" />
+                    )}
+                    <span>Remove Order</span>
+                  </button>
                 </div>
               </div>
             </motion.div>

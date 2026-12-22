@@ -158,4 +158,26 @@ test.describe('Product Detail Page (PDP) End-to-End', () => {
       await expect(page).toHaveURL(/\/product\//, { timeout: 10000 });
     }
   });
+
+  test('Quick View Modal opens cleanly with product image and close action', async ({ page }) => {
+    const consoleErrors = [];
+    page.on('pageerror', (err) => consoleErrors.push(err.message));
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await page.goto('/?tab=catalog', { waitUntil: 'load' });
+    await page.waitForSelector('#navbar-brand-logo:not(.opacity-0)', { timeout: 10000 }).catch(() => {});
+
+    const firstCard = page.locator('#catalog-grid article').first();
+    await expect(firstCard).toBeVisible({ timeout: 15000 });
+    await firstCard.hover();
+    await firstCard.getByRole('button', { name: 'Quick View' }).click({ force: true });
+
+    const dialog = page.getByRole('dialog');
+    await expect(dialog).toBeVisible({ timeout: 8000 });
+    await expect(dialog.locator('img').first()).toBeVisible();
+
+    await page.keyboard.press('Escape');
+    await expect(dialog).not.toBeVisible({ timeout: 5000 });
+    expect(consoleErrors).toEqual([]);
+  });
 });

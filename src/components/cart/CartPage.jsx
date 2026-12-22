@@ -54,6 +54,19 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState('');
 
+  // Populate shipping defaults if user profile finishes loading after modal mount
+  useEffect(() => {
+    if (!user) return;
+    const addr = user?.addresses?.[0] || {};
+    setForm((prev) => ({
+      name: prev.name || user?.name || addr.name || '',
+      phone: prev.phone || user?.phone || addr.phone || '',
+      address: prev.address || addr.address || '',
+      city: prev.city || addr.city || '',
+      pincode: prev.pincode || addr.pincode || '',
+    }));
+  }, [user]);
+
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = 'Name is required';
@@ -67,10 +80,21 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
 
   const orderId = `#SE${Date.now().toString().slice(-6)}`;
 
-  const handleNext = () => { if (validate()) setStep(2); };
+  const handleNext = () => {
+    if (!cartList || cartList.length === 0) {
+      setSubmitError('Your cart is empty. Please add a product before continuing.');
+      return;
+    }
+    setSubmitError('');
+    if (validate()) setStep(2);
+  };
 
   const handlePlaceOrder = async () => {
     if (isSubmitting) return;
+    if (!cartList || cartList.length === 0 || total <= 0) {
+      setSubmitError('Your cart has no items. Please add a product before placing an order.');
+      return;
+    }
     setIsSubmitting(true);
     setSubmitError('');
 
@@ -204,6 +228,18 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
         {step === 1 && (
           <>
             <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-3.5 sm:space-y-4 flex-1 min-h-0">
+              {(!cartList || cartList.length === 0) && (
+                <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-semibold flex items-center gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
+                  <span>Your shopping cart is empty. Close this modal and add items before checking out.</span>
+                </div>
+              )}
+              {submitError && (
+                <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2.5">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
+                  <span>{submitError}</span>
+                </div>
+              )}
               <div>
                 <label className="text-xs font-bold text-[#1D1D1F] block mb-1">Full Name</label>
                 <input
@@ -271,7 +307,8 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
             <div className="p-4 sm:p-5 border-t border-black/[0.06] bg-white flex-shrink-0">
               <button
                 onClick={handleNext}
-                className="w-full py-3.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
+                disabled={!cartList || cartList.length === 0}
+                className="w-full py-3.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
                 <span>Continue to Payment</span>
                 <ArrowRight className="w-4 h-4" />
@@ -284,12 +321,6 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
         {step === 2 && (
           <>
             <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain space-y-4 sm:space-y-5 flex-1 min-h-0">
-              {submitError && (
-                <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2.5 animate-shake">
-                  <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
-                  <span>{submitError}</span>
-                </div>
-              )}
               {submitError && (
                 <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2.5 animate-shake">
                   <AlertCircle className="w-4 h-4 shrink-0 text-red-500" />
@@ -423,8 +454,8 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
               </button>
               <button
                 onClick={handlePlaceOrder}
-                disabled={isSubmitting}
-                className="flex-1 py-3.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60 cursor-pointer"
+                disabled={isSubmitting || !cartList || cartList.length === 0 || total <= 0}
+                className="flex-1 py-3.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-all disabled:opacity-60 disabled:cursor-not-allowed cursor-pointer"
               >
                 {isSubmitting ? (
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -503,8 +534,26 @@ export const CartPage = ({
     }
   };
 
-  const cartList = Object.values(cartItems).filter((item) => item.quantity > 0);
-  const subtotal = cartList.reduce((sum, item) => sum + (item.price || 0) * item.quantity, 0);
+  const cartList = Object.values(cartItems)
+    .filter((item) => item && item.quantity > 0)
+    .map((item) => {
+      const liveProd = effectiveProducts.find(
+        (prod) => String(prod.id).trim() === String(item.id || item.productId).trim()
+      );
+      const resolvedPrice =
+        Number(item.price) > 0
+          ? Number(item.price)
+          : Number(liveProd?.price || 0);
+      return {
+        ...item,
+        id: item.id || item.productId,
+        price: resolvedPrice,
+        category: item.category || liveProd?.category || '',
+        categoryName: item.categoryName || liveProd?.categoryName || '',
+        image: item.image || liveProd?.image || liveProd?.images?.[0] || '',
+      };
+    });
+  const subtotal = cartList.reduce((sum, item) => sum + (Number(item.price) || 0) * item.quantity, 0);
 
   // Revalidate availability against live catalog
   const unavailableItems = cartList.filter((item) => {

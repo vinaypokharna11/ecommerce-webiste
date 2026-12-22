@@ -35,6 +35,10 @@ export const orderService = {
   async updateOrderStatus(id, status, sellerNotes = '') {
     return apiClient.put('/api/orders', { id, status, sellerNotes });
   },
+
+  async deleteOrder(id) {
+    return apiClient.delete(`/api/orders?id=${encodeURIComponent(id)}`);
+  },
 };
 
 export default orderService;
