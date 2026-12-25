@@ -38,9 +38,7 @@ import { STORE_CONFIG } from '@/data/constants';
 import { formatPrice } from '@/utils/formatPrice';
 import { createProductWhatsAppUrl } from '@/utils/whatsapp';
 import {
-  getAllProductSizes,
   getProductAvailableSizes,
-  isProductSizeAvailable,
   getProductColors,
   isFootwearProduct,
 } from '@/utils/productOptions';
@@ -88,7 +86,6 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
 
   // Variants
   const colors = useMemo(() => getProductColors(product), [product]);
-  const allSizes = useMemo(() => getAllProductSizes(product), [product]);
   const availableSizes = useMemo(() => getProductAvailableSizes(product), [product]);
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
@@ -96,6 +93,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
   const [selectedSize, setSelectedSize] = useState(() => (availableSizes.length === 1 ? availableSizes[0] : null));
   const [quantity, setQuantity] = useState(1);
   const [showSizeWarning, setShowSizeWarning] = useState(false);
+  const [showLimitedStockHint, setShowLimitedStockHint] = useState(false);
 
   // Interactive modals & tabs
   const [activeDetailTab, setActiveDetailTab] = useState('details');
@@ -119,6 +117,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
     setSelectedSize(availableSizes.length === 1 ? availableSizes[0] : null);
     setQuantity(1);
     setShowSizeWarning(false);
+    setShowLimitedStockHint(false);
     setActiveDetailTab('details');
     setIsLightboxOpen(false);
     setIsLightboxZoomed(false);
@@ -225,12 +224,12 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
     if (hasSpecs) {
       tabs.push({ id: 'specs', label: 'Specifications' });
     }
-    if (allSizes.length > 0) {
+    if (availableSizes.length > 0) {
       tabs.push({ id: 'size-fit', label: 'Size & Fit' });
     }
     tabs.push({ id: 'shipping', label: 'Shipping & Returns' });
     return tabs;
-  }, [product, colors.length, allSizes.length]);
+  }, [product, colors.length, availableSizes.length]);
 
   const activeImage = allImages[activeImageIdx] || allImages[0];
 
@@ -265,7 +264,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
     try {
       await navigator.clipboard.writeText(shareUrl);
       setCopiedShare(true);
-      store?.addToast?.('info', 'Product link copied!', 'Product link copied to clipboard.');
+      store?.addToast?.('info', 'Product link copied!', 'Ready to paste and share anywhere.');
       setTimeout(() => setCopiedShare(false), 2000);
     } catch {
       store?.addToast?.('info', 'Share', shareUrl);
@@ -402,25 +401,8 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
       </div>
 
       <main className="flex-1 w-full">
-        {/* Desktop & Tablet Breadcrumb + Back to Catalog */}
-        <div className="hidden md:flex items-center justify-between gap-4 max-w-[1200px] mx-auto px-6 lg:px-10 pt-3 pb-1">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-[#6E6E73] min-w-0">
-            <Link href="/" className="hover:text-[#1D1D1F] transition-colors shrink-0">
-              Home
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#C7C7CC] shrink-0" aria-hidden="true" />
-            <Link
-              href={product.category ? `/?tab=catalog&category=${encodeURIComponent(product.category)}` : '/?tab=catalog'}
-              className="hover:text-[#1D1D1F] transition-colors capitalize shrink-0"
-            >
-              {product.categoryName || product.category || 'Catalog'}
-            </Link>
-            <ChevronRight className="w-3.5 h-3.5 text-[#C7C7CC] shrink-0" aria-hidden="true" />
-            <span className="text-[#1D1D1F] font-medium truncate max-w-[320px]" aria-current="page">
-              {product.name}
-            </span>
-          </nav>
-
+        {/* Desktop & Tablet Back to Catalog */}
+        <div className="hidden md:flex items-center justify-end gap-4 max-w-[1200px] mx-auto px-6 lg:px-10 pt-3 pb-1">
           <Link
             href="/?tab=catalog"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D1D1F] hover:text-[#0071E3] transition-colors shrink-0"
@@ -480,7 +462,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
 
                   <Link
                     href="/?tab=cart"
-                    aria-label={`Shopping bag (${totalCartCount} items)`}
+                    aria-label={`Shopping cart (${totalCartCount} ${totalCartCount === 1 ? 'item' : 'items'})`}
                     className="relative w-10 h-10 rounded-full bg-white/90 backdrop-blur-sm text-[#1D1D1F] border border-black/5 shadow-sm flex items-center justify-center active:scale-95 transition-transform focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F]"
                   >
                     <ShoppingBag className="w-4 h-4" />
@@ -674,7 +656,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
 
                   {computedDiscount > 0 && (
                     <span className="md:hidden px-2.5 py-1 rounded-full bg-[#DCFCE7] text-[#15803D] text-[11px] font-semibold">
-                      Discount {computedDiscount}%
+                      {computedDiscount}% OFF
                     </span>
                   )}
 
@@ -715,9 +697,9 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                 </button>
               </div>
 
-              {/* Rating & Reviews Row */}
-              <div className="flex items-center gap-2 text-xs sm:text-sm">
-                {totalReviews > 0 && averageRating > 0 ? (
+              {/* Rating & Reviews Row — only shown when reviews exist */}
+              {totalReviews > 0 && averageRating > 0 && (
+                <div className="flex items-center gap-2 text-xs sm:text-sm">
                   <button
                     type="button"
                     onClick={scrollToReviews}
@@ -740,16 +722,8 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                       ({totalReviews} {totalReviews === 1 ? 'review' : 'reviews'})
                     </span>
                   </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={scrollToReviews}
-                    className="text-xs text-[#6E6E73] hover:text-[#1D1D1F] transition-colors cursor-pointer"
-                  >
-                    No reviews yet &middot; Write a review
-                  </button>
-                )}
-              </div>
+                </div>
+              )}
 
               {/* Price Row (Prominent on Tablet/Desktop matching Reference 2; compact unit reference on Mobile) */}
               <div className="flex items-baseline flex-wrap gap-2.5 sm:gap-3 pt-0.5">
@@ -776,7 +750,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
               {/* Short Description */}
               <p className="text-xs sm:text-sm text-[#52525B] leading-relaxed">
                 {product.description ||
-                  `Crafted for reliable quality and everyday utility, available directly from ${effectiveStoreConfig.name || 'Nakoda Store'}.`}
+                  `Crafted for reliable quality and everyday utility, available directly from ${effectiveStoreConfig.name || 'Nakoda Imitation'}.`}
               </p>
 
               {/* Color Selector (Shown ONLY if product defines colors) */}
@@ -811,8 +785,8 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                 </div>
               )}
 
-              {/* Size Selector (Shown ONLY for products with sizes) */}
-              {allSizes.length > 0 && (
+              {/* Size Selector (Shown ONLY for products with available sizes) */}
+              {availableSizes.length > 0 && (
                 <div className="space-y-2.5 pt-2 border-t border-black/[0.06]">
                   <div className="flex items-center justify-between">
                     <span className="text-xs sm:text-sm font-semibold text-[#1D1D1F]">
@@ -846,28 +820,22 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                   )}
 
                   <div className="flex flex-wrap gap-2">
-                    {allSizes.map((sz) => {
-                      const available = isProductSizeAvailable(product, sz);
+                    {availableSizes.map((sz) => {
                       const isSelected = selectedSize === sz;
                       return (
                         <button
                           key={sz}
                           type="button"
-                          disabled={!available}
                           onClick={() => {
-                            if (available) {
-                              setSelectedSize(sz);
-                              setShowSizeWarning(false);
-                            }
+                            setSelectedSize(sz);
+                            setShowSizeWarning(false);
                           }}
-                          aria-label={available ? `Select size ${sz}` : `Size ${sz} unavailable`}
+                          aria-label={`Select size ${sz}`}
                           aria-pressed={isSelected}
-                          className={`min-w-[44px] min-h-[42px] px-3.5 rounded-full md:rounded-lg text-xs sm:text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${
-                            !available
-                              ? 'bg-[#F5F5F7] text-[#A1A1AA] border border-dashed border-black/15 cursor-not-allowed line-through opacity-60'
-                              : isSelected
-                              ? 'bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-xs cursor-pointer'
-                              : 'bg-white text-[#1D1D1F] border border-black/15 hover:border-[#1D1D1F] cursor-pointer'
+                          className={`min-w-[44px] min-h-[42px] px-3.5 rounded-full md:rounded-lg text-xs sm:text-sm font-medium transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1D1D1F] ${
+                            isSelected
+                              ? 'bg-[#1D1D1F] text-white border border-[#1D1D1F] shadow-xs'
+                              : 'bg-white text-[#1D1D1F] border border-black/15 hover:border-[#1D1D1F]'
                           }`}
                         >
                           {sz}
@@ -880,55 +848,86 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
 
               {/* Quantity Selector + Mobile Total Price Row (Reference 1 layout) */}
               {!isOutOfStock && (
-                <div className="flex items-center justify-between pt-2 border-t border-black/[0.06] md:border-t-0 md:pt-1">
-                  <div className="space-y-1.5">
-                    <span className="block text-xs font-medium text-[#6E6E73]">
-                      Qty
-                    </span>
-                    <div className="inline-flex items-center bg-[#F5F5F7] border border-black/[0.06] rounded-full p-1">
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                        disabled={quantity <= 1}
-                        aria-label="Decrease quantity"
-                        className="w-8 h-8 rounded-full bg-white text-[#1D1D1F] hover:bg-black/5 disabled:opacity-40 flex items-center justify-center shadow-2xs transition-colors cursor-pointer disabled:cursor-not-allowed"
-                      >
-                        <Minus className="w-3.5 h-3.5" />
-                      </button>
-                      <span className="w-9 text-center text-sm font-semibold text-[#1D1D1F]" aria-live="polite">
-                        {quantity}
+                <div className="space-y-2 pt-2 border-t border-black/[0.06] md:border-t-0 md:pt-1">
+                  <div className="flex items-center justify-between">
+                    <div className="space-y-1.5">
+                      <span className="block text-xs font-medium text-[#6E6E73]">
+                        Qty
                       </span>
-                      <button
-                        type="button"
-                        onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
-                        disabled={quantity >= maxStock}
-                        aria-label="Increase quantity"
-                        className="w-8 h-8 rounded-full bg-white text-[#1D1D1F] hover:bg-black/5 disabled:opacity-40 flex items-center justify-center shadow-2xs transition-colors cursor-pointer disabled:cursor-not-allowed"
-                      >
-                        <Plus className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="inline-flex items-center bg-[#F5F5F7] border border-black/[0.06] rounded-full p-1">
+                        <button
+                          type="button"
+                          onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                          disabled={quantity <= 1}
+                          aria-label="Decrease quantity"
+                          className="w-8 h-8 rounded-full bg-white text-[#1D1D1F] hover:bg-black/5 disabled:opacity-40 flex items-center justify-center shadow-2xs transition-colors cursor-pointer disabled:cursor-not-allowed"
+                        >
+                          <Minus className="w-3.5 h-3.5" />
+                        </button>
+                        <span className="w-9 text-center text-sm font-semibold text-[#1D1D1F]" aria-live="polite">
+                          {quantity}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const isLimited = maxStock > 0 && maxStock < 5;
+                            if (isLimited) setShowLimitedStockHint(true);
+                            if (quantity >= maxStock) {
+                              store?.addToast?.(
+                                'info',
+                                'Stock Limit Reached ⚠️',
+                                `Only ${maxStock} ${maxStock === 1 ? 'product' : 'products'} available in stock.`
+                              );
+                              return;
+                            }
+                            const next = Math.min(maxStock, quantity + 1);
+                            setQuantity(next);
+                            if (isLimited) {
+                              store?.addToast?.(
+                                'info',
+                                'Limited Stock ⚠️',
+                                `Only ${maxStock} ${maxStock === 1 ? 'product' : 'products'} left in stock.`
+                              );
+                            }
+                          }}
+                          aria-label="Increase quantity"
+                          className={`w-8 h-8 rounded-full bg-white text-[#1D1D1F] flex items-center justify-center shadow-2xs transition-colors cursor-pointer ${
+                            quantity >= maxStock
+                              ? 'opacity-45'
+                              : 'hover:bg-black/5'
+                          }`}
+                        >
+                          <Plus className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Mobile Total Price summary (Reference 1) */}
+                    <div className="md:hidden text-right">
+                      <span className="block text-xs font-medium text-[#6E6E73]">Total price</span>
+                      {totalOldPrice > totalPrice && (
+                        <span className="block text-xs text-[#86868B] line-through">
+                          {formatPrice(totalOldPrice, currency)}
+                        </span>
+                      )}
+                      <span className="text-lg font-bold text-[#1D1D1F]">
+                        {formatPrice(totalPrice, currency)}
+                      </span>
+                    </div>
+
+                    {/* Desktop Stock indicator */}
+                    <div className="hidden md:block text-right">
+                      <span className="text-xs text-[#6E6E73]">
+                        {cartQty > 0 ? `${cartQty} currently in cart` : `${maxStock < 99 ? `${maxStock} in stock` : 'In stock'}`}
+                      </span>
                     </div>
                   </div>
 
-                  {/* Mobile Total Price summary (Reference 1) */}
-                  <div className="md:hidden text-right">
-                    <span className="block text-xs font-medium text-[#6E6E73]">Total price</span>
-                    {totalOldPrice > totalPrice && (
-                      <span className="block text-xs text-[#86868B] line-through">
-                        {formatPrice(totalOldPrice, currency)}
-                      </span>
-                    )}
-                    <span className="text-lg font-bold text-[#1D1D1F]">
-                      {formatPrice(totalPrice, currency)}
-                    </span>
-                  </div>
-
-                  {/* Desktop Stock indicator */}
-                  <div className="hidden md:block text-right">
-                    <span className="text-xs text-[#6E6E73]">
-                      {cartQty > 0 ? `${cartQty} currently in bag` : `${maxStock < 99 ? `${maxStock} in stock` : 'In stock'}`}
-                    </span>
-                  </div>
+                  {showLimitedStockHint && maxStock > 0 && maxStock < 5 && (
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-xs font-bold text-amber-800">
+                      <span>Only {maxStock} {maxStock === 1 ? 'product' : 'products'} left in stock</span>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -947,8 +946,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                   ) : (
                     <>
                       <ShoppingBag className="w-4 h-4" />
-                      <span className="md:hidden">Add to Bag</span>
-                      <span className="hidden md:inline">Add to Cart</span>
+                      <span>Add to Cart</span>
                     </>
                   )}
                 </button>
@@ -984,10 +982,10 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
               <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-[#6E6E73] pt-0.5">
                 {cartQty > 0 ? (
                   <Link href="/?tab=cart" className="font-semibold text-[#1D1D1F] underline underline-offset-2 hover:text-[#0071E3]">
-                    View Bag ({cartQty} added) &rarr;
+                    View Cart ({cartQty} added) &rarr;
                   </Link>
                 ) : (
-                  <span>SKU: {product.sku || product.id}</span>
+                  <span aria-hidden="true" />
                 )}
                 <div className="flex items-center gap-4">
                   <button
@@ -1105,7 +1103,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                 <>
                   <p className="text-sm sm:text-[15px] text-[#3A3A3C] leading-relaxed">
                     {product.description ||
-                      `${product.name} is curated for reliable durability, thoughtful finish, and everyday value by ${effectiveStoreConfig.name || 'Nakoda Store'}.`}
+                      `${product.name} is curated for reliable durability, thoughtful finish, and everyday value by ${effectiveStoreConfig.name || 'Nakoda Imitation'}.`}
                   </p>
                   <ul className="space-y-3 pt-1">
                     {featureHighlights.map((item, idx) => {
@@ -1131,11 +1129,11 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
                       </dd>
                     </div>
                   )}
-                  {(product.sku || product.id) && (
+                  {product.sku && (
                     <div className="py-3 flex justify-between gap-4">
                       <dt className="text-[#6E6E73]">Product Code / SKU</dt>
                       <dd className="font-medium text-[#1D1D1F] font-mono text-right">
-                        {product.sku || product.id}
+                        {product.sku}
                       </dd>
                     </div>
                   )}
@@ -1187,7 +1185,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
               {activeDetailTab === 'shipping' && (
                 <div className="space-y-3 text-xs sm:text-sm text-[#3A3A3C] leading-relaxed">
                   <p>
-                    <strong className="text-[#1D1D1F]">Shipping:</strong> Express Pan-India delivery with complimentary shipping on orders above ₹999. Dispatched from {effectiveStoreConfig.name || 'Nakoda Store'}, {effectiveStoreConfig.address || STORE_CONFIG.address}.
+                    <strong className="text-[#1D1D1F]">Shipping:</strong> Express pan-India delivery with complimentary shipping on orders above ₹999. Dispatched from {effectiveStoreConfig.name || 'Nakoda Imitation'}, {effectiveStoreConfig.address || STORE_CONFIG.address}.
                   </p>
                   <p>
                     <strong className="text-[#1D1D1F]">Support Hours:</strong> {effectiveStoreConfig.hours || STORE_CONFIG.hours}. For order tracking, sizing questions, or bulk requests, reach our team directly on{' '}
@@ -1357,7 +1355,7 @@ export function ProductDetailClient({ product, initialRelatedProducts = [] }) {
             className="px-6 h-11 rounded-full bg-[#1D1D1F] text-white text-xs font-semibold flex items-center justify-center gap-2 shrink-0 cursor-pointer active:scale-95 transition-transform"
           >
             <ShoppingBag className="w-4 h-4" />
-            <span>{isOutOfStock ? 'Inquire' : 'Add to Bag'}</span>
+            <span>{isOutOfStock ? 'Inquire' : 'Add to Cart'}</span>
           </button>
         </div>
       )}

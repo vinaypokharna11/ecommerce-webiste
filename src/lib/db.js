@@ -11,6 +11,7 @@ import Offer from '../models/Offer.js';
 import Order from '../models/Order.js';
 import Inquiry from '../models/Inquiry.js';
 import ContactMessage from '../models/ContactMessage.js';
+import ContactConsent from '../models/ContactConsent.js';
 import StoreConfig from '../models/StoreConfig.js';
 import Wishlist from '../models/Wishlist.js';
 import Cart from '../models/Cart.js';
@@ -114,287 +115,30 @@ export const DEFAULT_HERO_SHOWCASE = [
   },
 ];
 
-// Initial baseline mock data for seeding MongoDB and JSON fallback
+// Initial empty baseline state (never inject dummy/seed products, categories, or offers)
 export const INITIAL_DB_STATE = {
   products: [],
-  categories: [
-    { id: 'clothing', name: 'Clothing', icon: 'Shirt', color: '#EC5AC8', accentBg: 'bg-[#FFF0FB]', iconColor: 'text-[#EC5AC8]', itemCount: '4 Items', description: 'Shirts, jackets, and trendy apparel' },
-    { id: 'footwear', name: 'Footwear', icon: 'Footprints', color: '#059669', accentBg: 'bg-[#F0FDF4]', iconColor: 'text-[#059669]', itemCount: '3 Items', description: 'Sneakers, runners, and leather loafers' },
-    { id: 'electronics', name: 'Electronics', icon: 'Headphones', color: '#6257FF', accentBg: 'bg-[#F5F3FF]', iconColor: 'text-[#6257FF]', itemCount: '4 Items', description: 'Audio gear, smartwatches & speakers' },
-    { id: 'accessories', name: 'Accessories', icon: 'Watch', color: '#0891B2', accentBg: 'bg-[#F0F9FF]', iconColor: 'text-[#0891B2]', itemCount: '3 Items', description: 'Bags, wallets, sunglasses & gifts' },
-    { id: 'home-living', name: 'Home & Living', icon: 'Armchair', color: '#8B5CF6', accentBg: 'bg-[#F5F3FF]', iconColor: 'text-[#8B5CF6]', itemCount: '2 Items', description: 'Plants, aroma diffusers & home decor' },
-    { id: 'beauty', name: 'Beauty & Care', icon: 'Sparkles', color: '#EC5AC8', accentBg: 'bg-[#FFF0FB]', iconColor: 'text-[#EC5AC8]', itemCount: '0 Items', description: 'Skincare, wellness & self-care items' },
-  ],
-  offers: [
-    {
-      id: 'electronics',
-      title: '20% OFF',
-      subtitle: 'on Electronics',
-      code: 'ELEC20',
-      discountPercent: 20,
-      category: 'electronics',
-      description: 'Valid on all wireless audio, smartwatches, speakers, and accessories.',
-      gradient: 'from-[#6257FF] to-[#4F46E5]',
-      bgLight: 'bg-[#F5F3FF]',
-      textColor: 'text-[#6257FF]',
-      borderColor: 'border-[#EAE6FD]',
-      badgeColor: 'bg-[#EDE9FE] text-[#6257FF]',
-      icon: '🎧',
-      expiry: 'Valid till Aug 31',
-      popular: false,
-      isActive: true,
-    },
-    {
-      id: 'fashion',
-      title: '30% OFF',
-      subtitle: 'on Fashion',
-      code: 'FASH30',
-      discountPercent: 30,
-      category: 'clothing',
-      description: 'Valid on all clothing, footwear, shirts, jackets, and casual wear.',
-      gradient: 'from-[#EC5AC8] to-[#BE185D]',
-      bgLight: 'bg-[#FFF0FB]',
-      textColor: 'text-[#EC5AC8]',
-      borderColor: 'border-[#FCD6F2]',
-      badgeColor: 'bg-[#FCE7F3] text-[#EC5AC8]',
-      icon: '👕',
-      expiry: 'Valid till Sep 5',
-      popular: true,
-      isActive: true,
-    },
-    {
-      id: 'home',
-      title: '15% OFF',
-      subtitle: 'on Home & Living',
-      code: 'HOME15',
-      discountPercent: 15,
-      category: 'home-living',
-      description: 'Valid on ceramic diffusers, potted plants, decorative items, and home essentials.',
-      gradient: 'from-[#8B5CF6] to-[#7C3AED]',
-      bgLight: 'bg-[#F5F3FF]',
-      textColor: 'text-[#8B5CF6]',
-      borderColor: 'border-[#DDD6FE]',
-      badgeColor: 'bg-[#EDE9FE] text-[#8B5CF6]',
-      icon: '🏠',
-      expiry: 'Valid till Sep 10',
-      popular: false,
-      isActive: true,
-    },
-    {
-      id: 'accessories',
-      title: '25% OFF',
-      subtitle: 'on Accessories',
-      code: 'ACC25',
-      discountPercent: 25,
-      category: 'accessories',
-      description: 'Flat 25% off on backpacks, wallets, sunglasses, and all accessories.',
-      gradient: 'from-[#0891B2] to-[#0E7490]',
-      bgLight: 'bg-[#F0F9FF]',
-      textColor: 'text-[#0891B2]',
-      borderColor: 'border-[#BAE6FD]',
-      badgeColor: 'bg-[#E0F2FE] text-[#0891B2]',
-      icon: '🕶️',
-      expiry: 'Valid till Aug 28',
-      popular: false,
-      isActive: true,
-    },
-    {
-      id: 'footwear',
-      title: '35% OFF',
-      subtitle: 'on Footwear',
-      code: 'FEET35',
-      discountPercent: 35,
-      category: 'footwear',
-      description: 'Sneakers, loafers, running shoes — all footwear at 35% off!',
-      gradient: 'from-[#059669] to-[#047857]',
-      bgLight: 'bg-[#F0FDF4]',
-      textColor: 'text-[#059669]',
-      borderColor: 'border-[#BBF7D0]',
-      badgeColor: 'bg-[#D1FAE5] text-[#059669]',
-      icon: '👟',
-      expiry: 'Valid till Sep 15',
-      popular: false,
-      isActive: true,
-    },
-    {
-      id: 'gifting',
-      title: '10% OFF',
-      subtitle: 'on Gift Hampers',
-      code: 'GIFT10',
-      discountPercent: 10,
-      category: 'accessories',
-      description: 'Special discount on all curated gift boxes and festive hampers.',
-      gradient: 'from-[#D97706] to-[#B45309]',
-      bgLight: 'bg-[#FFFBEB]',
-      textColor: 'text-[#D97706]',
-      borderColor: 'border-[#FDE68A]',
-      badgeColor: 'bg-[#FEF3C7] text-[#D97706]',
-      icon: '🎁',
-      expiry: 'Valid till Sep 20',
-      popular: false,
-      isActive: true,
-    },
-  ],
-  orders: [
-    {
-      id: '#SE1005',
-      customerName: 'Priyanshu Patel',
-      customerEmail: 'priyanshu.p@example.com',
-      customerPhone: '+91 98251 23456',
-      items: [
-        { id: 'prod-1', name: 'Wireless Headphones', price: 3499, quantity: 1, image: '/assets/images/prod_headphones.jpg' },
-      ],
-      itemSummary: 'Wireless Headphones (x1)',
-      amount: 3499,
-      status: 'pending',
-      statusLabel: 'Pending',
-      payMethod: 'Cash on Delivery',
-      deliveryAddress: '14, Shanti Niketan, Chala Road, Vapi, Gujarat 396191',
-      date: 'Sep 20, 2026',
-      sellerId: 'nakoda_seller',
-      createdAt: new Date().toISOString(),
-    },
-    {
-      id: '#SE1004',
-      customerName: 'Meera Desai',
-      customerEmail: 'meera.desai@example.com',
-      customerPhone: '+91 97234 56789',
-      items: [
-        { id: 'prod-2', name: 'Smart Watch Pro', price: 2499, quantity: 1, image: '/assets/images/prod_smartwatch.jpg' },
-      ],
-      itemSummary: 'Smart Watch Pro (x1)',
-      amount: 2499,
-      status: 'accepted',
-      statusLabel: 'Accepted',
-      payMethod: 'Online Payment (UPI)',
-      deliveryAddress: 'B-204, Royal Palms, Gunjan, Vapi, Gujarat 396195',
-      date: 'Sep 19, 2026',
-      sellerId: 'nakoda_seller',
-      acceptedAt: new Date(Date.now() - 3600000).toISOString(),
-      createdAt: new Date(Date.now() - 7200000).toISOString(),
-    },
-    {
-      id: '#SE1003',
-      customerName: 'John Doe',
-      customerEmail: 'john.doe@example.com',
-      customerPhone: '+91 98765 43210',
-      items: [{ id: 'prod-1', name: 'Wireless Headphones', price: 3499, quantity: 1, image: '/assets/images/prod_headphones.jpg' }],
-      itemSummary: 'Wireless Headphones (x1)',
-      amount: 3499,
-      status: 'delivered',
-      statusLabel: 'Delivered',
-      payMethod: 'Cash on Delivery',
-      deliveryAddress: '6, Honey Complex, Opposite Gunjan Cinema, Koparli Road, Gunjan, G.I.D.C, Vapi, Gujarat 396195',
-      date: 'Aug 20, 2026',
-      sellerId: 'nakoda_seller',
-      createdAt: new Date(Date.now() - 86400000 * 30).toISOString(),
-    },
-    {
-      id: '#SE1002',
-      customerName: 'Sarah Jenkins',
-      customerEmail: 'sarah.j@example.com',
-      customerPhone: '+91 98765 43211',
-      items: [{ id: 'prod-2', name: 'Smart Watch Pro', price: 2499, quantity: 1, image: '/assets/images/prod_smartwatch.jpg' }],
-      itemSummary: 'Smart Watch Pro (x1)',
-      amount: 2499,
-      status: 'shipped',
-      statusLabel: 'Shipped',
-      payMethod: 'Online Payment (UPI)',
-      deliveryAddress: 'Flat 302, Palm Heights, Koparli Road, Vapi — 396195',
-      date: 'Aug 15, 2026',
-      sellerId: 'nakoda_seller',
-      createdAt: new Date(Date.now() - 86400000 * 35).toISOString(),
-    },
-    {
-      id: '#SE1001',
-      customerName: 'Rajesh Gupta',
-      customerEmail: 'rajesh.gupta@example.com',
-      customerPhone: '+91 98111 22334',
-      items: [{ id: 'prod-3', name: 'Casual Sneakers', price: 1899, quantity: 1, image: '/assets/images/prod_sneakers.jpg' }],
-      itemSummary: 'Casual Sneakers (x1)',
-      amount: 1899,
-      status: 'rejected',
-      statusLabel: 'Rejected',
-      rejectionReason: 'Customer requested cancellation prior to packing',
-      rejectedAt: new Date(Date.now() - 86400000 * 40).toISOString(),
-      payMethod: 'Cash on Delivery',
-      deliveryAddress: 'Shop 12, Station Road, Vapi — 396191',
-      date: 'Aug 10, 2026',
-      sellerId: 'nakoda_seller',
-      createdAt: new Date(Date.now() - 86400000 * 40).toISOString(),
-    },
-  ],
-  contactMessages: [
-    {
-      id: 'CT-1001',
-      name: 'Rohan Sharma',
-      email: 'rohan.sharma@example.com',
-      phone: '+91 98765 12345',
-      category: 'General Support',
-      subject: 'Inquiry regarding weekend store timings',
-      message: 'Hi Nakoda team, are your Vapi store hours the same on Sundays as well? I would like to visit in person.',
-      preferredContact: 'WhatsApp',
-      status: 'pending',
-    },
-    {
-      id: 'CT-1002',
-      name: 'Ananya Verma',
-      email: 'ananya.v@example.com',
-      phone: '+91 91234 56789',
-      category: 'Returns & Refund',
-      subject: 'Exchange size for sneakers order #SE1002',
-      message: 'I received the sneakers yesterday and need UK 9 instead of UK 8. Could you please advise how to proceed with the quick exchange?',
-      preferredContact: 'Email',
-      status: 'replied',
-    },
-  ],
-  inquiries: [
-    {
-      id: 'INQ-5001',
-      inquiryType: 'Bulk / Wholesale Order',
-      productId: 'prod-1',
-      productName: 'Wireless Noise-Canceling Headphones',
-      quantity: 25,
-      targetBudget: '₹75,000',
-      requiredDate: '2026-09-15',
-      customerName: 'Amit Patel (Apex Digital)',
-      customerEmail: 'amit.patel@apexdigital.io',
-      customerPhone: '+91 99887 76655',
-      companyName: 'Apex Digital Solutions',
-      notes: 'Looking for a corporate gifting order of 25 units with custom company logo embossing if possible. Please provide price breakdown.',
-      preferredContact: 'WhatsApp',
-      status: 'pending',
-    },
-    {
-      id: 'INQ-5002',
-      inquiryType: 'Stock Availability Check',
-      productId: 'prod-14',
-      productName: 'Performance Running Trainers CloudStep',
-      quantity: 2,
-      targetBudget: '₹4,500',
-      requiredDate: '2026-09-01',
-      customerName: 'Priya Sundaram',
-      customerEmail: 'priya.s@example.com',
-      customerPhone: '+91 98450 11223',
-      companyName: '',
-      notes: 'I saw UK 10 is currently out of stock. When do you expect new inventory arrival?',
-      preferredContact: 'Email',
-      status: 'in_progress',
-    },
-  ],
+  categories: [],
+  offers: [],
+  orders: [],
+  users: [],
+  carts: [],
+  wishlists: [],
+  reviews: [],
+  inquiries: [],
+  contactMessages: [],
+  conversations: [],
+  messages: [],
   storeConfig: {
     name: 'Nakoda Imitation',
     tagline: 'Premium Imitation Jewelry & Lifestyle Collection',
-    whatsappNumber: '919876543210',
-    whatsappDisplay: '+91 98765 43210',
+    whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919879451341',
+    whatsappDisplay: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || '+91 98794 51341',
+    whatsappLink: process.env.NEXT_PUBLIC_WHATSAPP_LINK || 'https://wa.me/919879451341',
     address: '6, Honey Complex, Opposite Gunjan Cinema, Koparli Road, Gunjan, G.I.D.C, Vapi, Gujarat 396195',
     hours: 'Mon - Sun: 9:30 AM – 9:30 PM',
     currency: '₹',
-    exploreSection: DEFAULT_EXPLORE_SECTION,
-    heroShowcase: DEFAULT_HERO_SHOWCASE,
   },
-  users: [],
-  reviews: [],
 };
 
 // ─── JSON File Storage Helpers (Fallback & Serverless-Safe) ──────────────────
@@ -567,15 +311,15 @@ export async function getCatalogBundle() {
       title: storeConfig?.exploreSection?.title || 'Explore Our Collections',
       subtitle: storeConfig?.exploreSection?.subtitle || 'Find exactly what you’re looking for across our curated lifestyle, grocery, apparel, and travel categories.',
       enabled: storeConfig?.exploreSection?.enabled !== false,
-      collections: (Array.isArray(exploreCollections) && exploreCollections.length > 0)
-        ? exploreCollections
-        : DEFAULT_EXPLORE_SECTION.collections,
+      collections: Array.isArray(exploreCollections) ? exploreCollections : [],
     },
     heroShowcase: storeConfig?.heroShowcase || DEFAULT_HERO_SHOWCASE,
   };
 
-  memoryCache.catalogBundle = bundle;
-  memoryCache.catalogBundleTime = Date.now();
+  if (products.length > 0 || categories.length > 0 || offers.length > 0) {
+    memoryCache.catalogBundle = bundle;
+    memoryCache.catalogBundleTime = Date.now();
+  }
   return bundle;
 }
 
@@ -732,48 +476,15 @@ async function ensureMongoSeeded() {
   if (!seedPromise) {
     seedPromise = (async () => {
       try {
-        const prodCount = await Product.countDocuments().catch(() => 0);
-        const template = getMasterSeedTemplate();
-
-        if (prodCount === 0) {
-          const jdb = readJSONDB();
-          const productsToSeed = (template.products && template.products.length > 0)
-            ? template.products
-            : (jdb.products && jdb.products.length > 0 ? jdb.products : INITIAL_DB_STATE.products);
-
-          if (productsToSeed && productsToSeed.length > 0) {
-            console.log(`🌱 Synchronizing ${productsToSeed.length} catalog products to MongoDB Atlas...`);
-            await Product.insertMany(productsToSeed).catch((e) => console.warn('Product sync notice:', e.message));
-          }
-        }
-
-        const catCount = await Category.countDocuments().catch(() => 0);
-        if (catCount === 0) {
-          await Category.insertMany(template.categories || INITIAL_DB_STATE.categories).catch(() => {});
-        }
-
         const existingConfig = await StoreConfig.findOne().lean().catch(() => null);
-        const offersSeedMigration = await Migration.findOne({ key: 'offers_seed_v1' }).catch(() => null);
-        const offerCount = await Offer.countDocuments().catch(() => 0);
-        if (offerCount === 0 && !offersSeedMigration && !existingConfig?.isInitialized) {
-          await Offer.insertMany(template.offers || INITIAL_DB_STATE.offers).catch(() => {});
-        }
-        if (!offersSeedMigration) {
-          await Migration.updateOne(
-            { key: 'offers_seed_v1' },
-            { $set: { key: 'offers_seed_v1', appliedAt: new Date() } },
-            { upsert: true }
-          ).catch(() => {});
-        }
-
         if (!existingConfig) {
           await StoreConfig.create({
-            ...(template.storeConfig || INITIAL_DB_STATE.storeConfig),
+            ...INITIAL_DB_STATE.storeConfig,
             isInitialized: true,
           }).catch(() => {});
         }
 
-        // ─── ONE-TIME PERSISTENT EXPLORE COLLECTIONS SEED / MIGRATION ───────────────
+        // Migrate legacy embedded exploreSection collections if any exist in StoreConfig
         const exploreMigration = await Migration.findOne({ key: 'explore_collections_seed_v1' }).catch(() => null);
         if (!exploreMigration) {
           const existingExploreCount = await ExploreCollection.countDocuments().catch(() => 0);
@@ -781,7 +492,6 @@ async function ensureMongoSeeded() {
             const cfg = await StoreConfig.findOne().lean().catch(() => null);
             const existingConfigCollections = cfg?.exploreSection?.collections;
             if (Array.isArray(existingConfigCollections) && existingConfigCollections.length > 0) {
-              console.log(`🌱 Migrating ${existingConfigCollections.length} existing explore collections to dedicated model...`);
               const docsToMigrate = existingConfigCollections.map((col, idx) => ({
                 id: col.id || `col_${Date.now()}_${idx}`,
                 name: col.name,
@@ -797,36 +507,19 @@ async function ensureMongoSeeded() {
                 deletedAt: null,
               }));
               await ExploreCollection.insertMany(docsToMigrate).catch((e) => console.warn('Explore migration notice:', e.message));
-            } else {
-              console.log(`🌱 Seeding initial factory explore collections to MongoDB Atlas...`);
-              const defaultDocs = DEFAULT_EXPLORE_SECTION.collections.map((col, idx) => ({
-                id: col.id,
-                name: col.name,
-                slug: col.id,
-                description: '',
-                image: col.image,
-                categoryId: col.categoryId,
-                target: col.categoryId,
-                badge: col.badge || '',
-                order: col.order || idx + 1,
-                isActive: col.isActive !== false,
-                isDeleted: false,
-                deletedAt: null,
-              }));
-              await ExploreCollection.insertMany(defaultDocs).catch((e) => console.warn('Explore seed notice:', e.message));
             }
           }
           await Migration.create({
             key: 'explore_collections_seed_v1',
             executedAt: new Date(),
-            metadata: { reason: 'Initial one-time Explore Collections setup' },
+            metadata: { reason: 'Initial one-time Explore Collections migration' },
           }).catch(() => {});
         }
 
         isSeeded = true;
       } catch (err) {
-        console.warn('MongoDB initial seed notice:', err.message);
-        isSeeded = true; // Avoid re-trying in loop
+        console.warn('MongoDB setup notice:', err.message);
+        isSeeded = true;
       } finally {
         seedPromise = null;
       }
@@ -899,11 +592,6 @@ export async function getProducts(filters = {}) {
         p.categoryName?.toLowerCase().includes(q) ||
         (p.tags && p.tags.some((t) => t.toLowerCase().includes(q)))
     );
-  }
-
-  if (!hasFilters) {
-    memoryCache.products = list;
-    memoryCache.productsTime = Date.now();
   }
 
   return list;
@@ -1696,8 +1384,6 @@ export async function getCategories() {
     count: products.filter((p) => p.category === cat.id).length,
   }));
 
-  memoryCache.categories = result;
-  memoryCache.categoriesTime = Date.now();
   return result;
 }
 
@@ -3393,24 +3079,57 @@ export async function getContactMessages() {
 
 export async function createContactMessage(data) {
   const id = data.id || `CT-${Math.floor(1000 + Math.random() * 9000)}`;
+  const createdAt = data.createdAt || new Date().toISOString();
+  const consentPayload = data.consent || null;
+  const retentionExpiresAt = data.retentionExpiresAt || null;
+
   const newMsg = {
-    ...data,
     id,
+    name: data.name,
+    email: data.email,
+    phone: data.phone || '',
+    category: data.category || 'General Support & Questions',
+    subject: data.subject,
+    message: data.message,
+    preferredContact: data.preferredContact || 'Email',
     status: data.status || 'pending',
-    createdAt: data.createdAt || new Date().toISOString(),
+    adminNotes: data.adminNotes || '',
+    ...(consentPayload ? { consent: consentPayload } : {}),
+    ...(retentionExpiresAt ? { retentionExpiresAt } : {}),
+    createdAt,
   };
+
+  const consentRecord = consentPayload
+    ? {
+        submissionId: id,
+        consentStatus: 'granted',
+        consentTimestamp: consentPayload.consentTimestamp || createdAt,
+        privacyPolicyVersion: consentPayload.privacyPolicyVersion,
+        consentTextVersion: consentPayload.consentTextVersion,
+        purpose: consentPayload.purpose,
+        marketingConsent: consentPayload.marketingConsent === true,
+        marketingConsentTimestamp: consentPayload.marketingConsentTimestamp || null,
+        retentionUntil: retentionExpiresAt || new Date(Date.now() + 24 * 30 * 24 * 60 * 60 * 1000).toISOString(),
+      }
+    : null;
 
   const db = await connectToDatabase();
   if (db) {
     try {
       await ContactMessage.create(newMsg);
+      if (consentRecord) {
+        await ContactConsent.create(consentRecord);
+      }
     } catch (e) {
-      console.warn('MongoDB ContactMessage.create notice:', e.message);
+      console.warn('MongoDB ContactMessage/ContactConsent create notice:', e.message);
     }
   }
 
   const jdb = readJSONDB();
   jdb.contactMessages = [newMsg, ...(jdb.contactMessages || []).filter((m) => m.id !== id)];
+  if (consentRecord) {
+    jdb.contactConsents = [consentRecord, ...(jdb.contactConsents || []).filter((c) => c.submissionId !== id)];
+  }
   writeJSONDB(jdb);
 
   broadcastCatalogEvent(CATALOG_EVENTS.CONTACT_MESSAGE_CREATED, { message: newMsg });

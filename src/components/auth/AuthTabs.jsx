@@ -29,7 +29,7 @@ export function AuthTabs({ activeTab, onTabChange }) {
         }`}
       >
         <UserPlus className="w-3.5 h-3.5" />
-        <span>New? Sign Up</span>
+        <span>Create Account</span>
       </button>
     </div>
   );

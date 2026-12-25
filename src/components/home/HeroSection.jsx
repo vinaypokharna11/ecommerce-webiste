@@ -41,7 +41,7 @@ export const HeroSection = ({
       subheadline="Curated with premium care."
       body="From lightweight spinner trolleys and handcrafted imitation jewelry to authentic sun-dried papads, organic undergarments, and top electronics."
       primaryCta={{
-        label: 'Explore All Catalog',
+        label: 'Explore Full Catalog',
         onClick: () => onExploreClick && onExploreClick('all'),
       }}
       secondaryCta={{

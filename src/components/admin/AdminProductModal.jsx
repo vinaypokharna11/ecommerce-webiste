@@ -545,7 +545,7 @@ export const AdminProductModal = ({ isOpen, onClose, product = null }) => {
                 )}
               </div>
               <p className="text-xs text-[#777777] truncate">
-                {isEditing ? `Product SKU: ${product.id}` : 'Fill in the details to publish item on Nakoda Imitation'}
+                {isEditing ? `Product SKU: ${product.id}` : 'Fill in the details to publish this item on Nakoda Imitation'}
               </p>
             </div>
           </div>
@@ -652,7 +652,7 @@ export const AdminProductModal = ({ isOpen, onClose, product = null }) => {
 
               <div>
                 <label className="block text-xs font-bold text-[#171717] mb-1.5 uppercase tracking-wider">
-                  Search Tags (comma separated)
+                  Search Tags (comma-separated)
                 </label>
                 <input
                   type="text"
@@ -1118,7 +1118,7 @@ export const AdminProductModal = ({ isOpen, onClose, product = null }) => {
 
               <div>
                 <label className="block text-xs font-bold text-[#171717] mb-1.5 uppercase tracking-wider">
-                  Available Sizes / Dimensions (comma separated)
+                  Available Sizes / Dimensions (comma-separated)
                 </label>
                 <input
                   type="text"

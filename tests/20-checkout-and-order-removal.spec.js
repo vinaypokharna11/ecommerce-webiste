@@ -26,7 +26,7 @@ test.describe('Post-Login Checkout Calculation & Admin Order Removal', () => {
     const addBtn = page.getByRole('button', { name: /Add to Cart|Add to Bag/i }).first();
     await expect(addBtn).toBeVisible();
     await addBtn.click();
-    await expect(page.getByRole('link', { name: /View Bag/i }).first()).toBeVisible({ timeout: 5000 });
+    await expect(page.getByRole('link', { name: /View Cart|View Bag/i }).first()).toBeVisible({ timeout: 5000 });
 
     // Navigate to Cart and initiate checkout as a guest (opens AuthModal)
     await page.goto('/?tab=cart', { waitUntil: 'load' });

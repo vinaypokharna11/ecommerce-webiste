@@ -34,7 +34,7 @@ export async function GET(request) {
     cloudName: process.env.CLOUDINARY_CLOUD_NAME || null,
     message: configured
       ? 'Cloudinary is ready for uploads.'
-      : 'Cloudinary credentials missing in .env.local (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET).',
+      : 'Cloudinary credentials are missing in .env.local (CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET).',
   });
 }
 
@@ -73,7 +73,7 @@ export async function POST(request) {
       } else {
         if (file.size > MAX_FILE_SIZE) {
           return NextResponse.json(
-            { success: false, error: 'File size exceeds 5MB limit' },
+            { success: false, error: 'File size exceeds the 5 MB limit' },
             { status: 400 }
           );
         }
@@ -81,7 +81,7 @@ export async function POST(request) {
         const mimeType = file.type || '';
         if (!ALLOWED_MIME_TYPES.includes(mimeType.toLowerCase())) {
           return NextResponse.json(
-            { success: false, error: `Unsupported image format: ${mimeType}. Allowed formats: JPEG, PNG, WebP, AVIF, GIF` },
+            { success: false, error: `Unsupported image format: ${mimeType}. Allowed formats: JPEG, PNG, WebP, AVIF, GIF.` },
             { status: 400 }
           );
         }
@@ -102,7 +102,7 @@ export async function POST(request) {
     const MAX_BASE64_LENGTH = 7 * 1024 * 1024;
     if (typeof imageData === 'string' && imageData.length > MAX_BASE64_LENGTH) {
       return NextResponse.json(
-        { success: false, error: 'Image payload exceeds 5MB limit.' },
+        { success: false, error: 'Image payload exceeds the 5 MB limit.' },
         { status: 400 }
       );
     }

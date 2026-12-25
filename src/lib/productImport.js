@@ -25,7 +25,7 @@ export const PRODUCT_SCHEMA_FIELDS = [
   { key: 'reviews', label: 'Reviews Count', required: false, type: 'number', default: 0, description: 'Total review count (default: 0)' },
   { key: 'isPopular', label: 'Is Popular', required: false, type: 'boolean', default: false, description: 'TRUE or FALSE' },
   { key: 'isFeatured', label: 'Is Featured', required: false, type: 'boolean', default: false, description: 'TRUE or FALSE' },
-  { key: 'id', label: 'Product ID (Optional)', required: false, type: 'text', description: 'Unique product ID. If omitted, one is automatically generated' },
+  { key: 'id', label: 'Product ID (Optional)', required: false, type: 'text', description: 'Unique product ID. If omitted, one is automatically generated.' },
 ];
 
 export const HEADER_ALIASES = {
@@ -215,7 +215,7 @@ export function validateProductRow({
     } else {
       errors.push({
         field: 'category',
-        message: `Category "${rawCategory}" does not exist in store`,
+        message: `Category "${rawCategory}" does not exist in the store`,
         fix: `Use one of: ${categories.map((c) => `"${c.name}"`).slice(0, 5).join(', ')}`,
       });
       product.category = cleanCat;
@@ -249,7 +249,7 @@ export function validateProductRow({
     if (isNaN(oldPNum) || oldPNum < 0) {
       warnings.push({
         field: 'oldPrice',
-        message: `Invalid Old Price "${product.oldPrice}". Must be a number`,
+        message: `Invalid old price "${product.oldPrice}". Must be a number`,
         fix: 'Enter a valid MRP number or leave empty',
       });
       product.oldPrice = undefined;
@@ -268,7 +268,7 @@ export function validateProductRow({
       warnings.push({
         field: 'stockCount',
         message: `Invalid stock count "${product.stockCount}". Defaulted to 10`,
-        fix: 'Enter a whole number 0 or greater',
+        fix: 'Enter a whole number of 0 or greater',
       });
       product.stockCount = 10;
     } else {
@@ -350,16 +350,16 @@ export function validateProductRow({
       } else {
         warnings.push({
           field: 'id',
-          message: `Product ID "${rawId}" already exists (${product._duplicateType}). Will be skipped according to duplicate settings.`,
-          fix: 'Keep skip setting or choose "Update existing products" / "Create new with generated IDs"',
+          message: `Product ID "${rawId}" already exists (${product._duplicateType}). It will be skipped according to your duplicate settings.`,
+          fix: 'Keep the skip setting, or choose "Update existing products" / "Create new with generated IDs"',
         });
       }
     } else if (duplicateMode === 'update') {
       if (!isDuplicateInDb && importMode === 'update') {
         errors.push({
           field: 'id',
-          message: `Product ID "${rawId}" does not exist in database to update.`,
-          fix: 'Switch Import Mode to "Create + Update" or remove ID',
+          message: `Product ID "${rawId}" does not exist in the database to update.`,
+          fix: 'Switch Import Mode to "Create + Update" or remove the ID',
         });
       }
     } else if (duplicateMode === 'generate_id') {
@@ -373,7 +373,7 @@ export function validateProductRow({
     errors.push({
       field: 'id',
       message: 'Product ID is required when Import Mode is "Update existing products"',
-      fix: 'Include product ID column or change Import Mode to "Create new products"',
+      fix: 'Include the product ID column or change Import Mode to "Create new products"',
     });
   }
 

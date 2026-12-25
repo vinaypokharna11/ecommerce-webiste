@@ -164,7 +164,7 @@ export const AdminOrders = ({ adminUser }) => {
     try {
       const res = await orderService.acceptOrder(orderId);
       if (res && res.success) {
-        setActionSuccess(`Order ${orderId} accepted successfully! Stock decremented.`);
+        setActionSuccess(`Order ${orderId} accepted successfully! Stock has been updated.`);
         // Optimistically update order in state
         setOrders((prev) =>
           prev.map((o) =>
@@ -1095,7 +1095,7 @@ export const AdminOrders = ({ adminUser }) => {
                 {/* Bill Breakdown */}
                 <div className="p-4 rounded-2xl bg-[#EEEEEC]/60 border border-black/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="text-xs text-[#777777]">
-                    Thank you for doing business with {storeConfig?.name || 'Nakoda Imitation'}
+                    Thank you for doing business with {storeConfig?.name || 'Nakoda Imitation'}.
                   </div>
                   <div className="space-y-1.5 text-xs text-right min-w-[200px]">
                     <div className="flex justify-between text-[#555555]">
@@ -1159,7 +1159,7 @@ export const AdminOrders = ({ adminUser }) => {
                           ) : (
                             <Check className="w-4 h-4" />
                           )}
-                          <span>Accept Order & Decrement Stock</span>
+                          <span>Accept Order & Update Stock</span>
                         </button>
                       </>
                     )}

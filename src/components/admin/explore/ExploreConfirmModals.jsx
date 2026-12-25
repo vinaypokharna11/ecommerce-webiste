@@ -73,7 +73,7 @@ export const ExploreResetModal = ({
           <div className="space-y-1">
             <h3 className="text-base font-bold text-[#171717]">Reset to Default Collections?</h3>
             <p className="text-xs text-[#777777]">
-              This will restore the 8 default collections (Bags, Jewelry, Papad, Undergarments, Electronics, Fashion, Footwear, Home) and default headline.
+              This will restore the 8 default collections (Bags, Jewelry, Papad, Undergarments, Electronics, Fashion, Footwear, Home) and the default headline.
             </p>
           </div>
           <div className="flex items-center justify-center gap-2 pt-2">

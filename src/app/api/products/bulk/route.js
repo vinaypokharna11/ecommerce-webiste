@@ -28,7 +28,7 @@ export async function POST(request) {
         success: true,
         action: 'delete',
         deletedCount: result.deletedCount,
-        message: `Successfully deleted ${result.deletedCount} products.`,
+        message: `Successfully deleted ${result.deletedCount} ${result.deletedCount === 1 ? 'product' : 'products'}.`,
       });
     }
 
@@ -85,7 +85,7 @@ export async function POST(request) {
     return NextResponse.json(
       {
         success: false,
-        error: `Invalid action "${action}". Supported actions: delete, update_stock, update_category, apply_discount, custom_update`,
+        error: `Invalid action "${action}". Supported actions: delete, update_stock, update_category, apply_discount, custom_update.`,
       },
       { status: 400 }
     );

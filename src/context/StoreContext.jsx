@@ -347,7 +347,7 @@ export const StoreProvider = ({ children }) => {
 
     const availableSizes = getProductAvailableSizes(fullProd);
     if (availableSizes.length > 0 && !product.selectedSize && !product.selectedVariant) {
-      addToast('error', 'Select Size First ⚠️', `Please select a size for "${product.name}" before adding to your bag.`);
+      addToast('error', 'Select Size First ⚠️', `Please select a size for "${product.name}" before adding it to your cart.`);
       return false;
     }
 
@@ -379,7 +379,7 @@ export const StoreProvider = ({ children }) => {
     addToast(
       'success',
       'Added to Cart! 🛍️',
-      `${product.name} (x${actualQtyToAdd}) has been added to your shopping bag.`
+      `${product.name} (x${actualQtyToAdd}) has been added to your shopping cart.`
     );
     return true;
   }, [cartItems, addToast]);
@@ -392,7 +392,7 @@ export const StoreProvider = ({ children }) => {
       if (newQuantity <= 0) {
         const next = { ...prev };
         delete next[productId];
-        addToast('info', 'Item Removed 🗑️', `${current.name} was removed from your bag.`);
+        addToast('info', 'Item Removed 🗑️', `${current.name} was removed from your cart.`);
         return next;
       }
 
@@ -402,11 +402,14 @@ export const StoreProvider = ({ children }) => {
         : (typeof current.stockCount === 'number' ? Math.max(0, current.stockCount) : 99);
 
       if (newQuantity > stockLimit) {
-        addToast('info', 'Maximum Stock Reached ⚠️', `Only ${stockLimit} unit${stockLimit === 1 ? '' : 's'} available in stock for ${current.name}.`);
+        addToast('info', 'Maximum Stock Reached ⚠️', `Only ${stockLimit} ${stockLimit === 1 ? 'product is' : 'products are'} available in stock for ${current.name}.`);
         return prev;
       }
 
       const cappedQty = Math.min(stockLimit, Math.max(1, newQuantity));
+      if (cappedQty > (current.quantity || 0) && stockLimit > 0 && stockLimit < 5) {
+        addToast('info', 'Limited Stock ⚠️', `Only ${stockLimit} ${stockLimit === 1 ? 'product' : 'products'} left in stock for ${current.name}.`);
+      }
 
       return {
         ...prev,
@@ -454,7 +457,7 @@ export const StoreProvider = ({ children }) => {
       setWishlist((prev) => ({ ...prev, [productId]: true }));
       addToast(
         'info',
-        'Sign in required 🔒',
+        'Sign In Required 🔒',
         'Please sign in or create an account to save products to your wishlist.'
       );
       openAuthModal(
@@ -487,7 +490,7 @@ export const StoreProvider = ({ children }) => {
           }
         },
         {
-          title: 'Save to your Wishlist ❤️',
+          title: 'Save to Your Wishlist ❤️',
           subtitle: 'Please sign in or create an account to save products to your wishlist.',
           defaultTab: 'login',
           onCancel: () => {

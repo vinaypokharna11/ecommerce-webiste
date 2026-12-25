@@ -108,7 +108,7 @@ export const ExploreEditModal = ({
             {/* Promotional Badge */}
             <div className="space-y-1.5">
               <label className="text-xs font-semibold text-[#171717]">
-                Corner Badge Pill (Optional)
+                Corner Badge (Optional)
               </label>
               <input
                 type="text"

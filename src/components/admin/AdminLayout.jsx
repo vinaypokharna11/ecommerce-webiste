@@ -108,7 +108,7 @@ export const AdminLayout = ({
     { id: 'dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'orders', label: 'Orders', icon: ShoppingBag, badge: pendingOrdersCount > 0 ? pendingOrdersCount : undefined, alert: pendingOrdersCount > 0 },
     { id: 'inquiries', label: 'Inquiries & Messages', icon: MessageSquare },
-    { id: 'products', label: 'Products Catalog', icon: Package, badge: catalogStats.totalProducts },
+    { id: 'products', label: 'Product Catalog', icon: Package, badge: catalogStats.totalProducts },
     { id: 'categories', label: 'Categories', icon: Layers, badge: catalogStats.totalCategoriesCount },
     { id: 'explore', label: 'Explore Collections', icon: Compass },
     { id: 'hero-showcase', label: 'Hero Showcase Cards', icon: Star, badge: 4 },
@@ -195,14 +195,14 @@ export const AdminLayout = ({
           {/* Real-time Socket Live Sync Pill */}
           <div 
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#EEEEEC]/80 border border-black/10 text-[11px] font-bold text-[#171717]"
-            title={isLiveConnected ? "Real-time auto-refresh socket is connected" : "Connecting real-time socket..."}
+            title={isLiveConnected ? "Real-time sync is connected" : "Connecting to real-time sync..."}
           >
             <span className={`w-2 h-2 rounded-full ${isLiveConnected ? 'bg-emerald-500 animate-pulse' : 'bg-amber-400'}`} />
             <span className="hidden sm:inline">{isLiveConnected ? 'Live Sync' : 'Connecting'}</span>
             <button
               onClick={handleManualSync}
               className="p-0.5 rounded text-[#777777] hover:text-[#171717] transition-colors cursor-pointer"
-              title="Force Refresh Data"
+              title="Refresh catalog data"
             >
               <RefreshCw className={`w-3 h-3 ${isSyncing ? 'animate-spin text-[#709E1E]' : ''}`} />
             </button>
@@ -231,10 +231,10 @@ export const AdminLayout = ({
             <button
               onClick={onLogout}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-rose-50 border border-rose-200 text-rose-600 hover:bg-rose-100 text-xs font-bold shadow-xs transition-all cursor-pointer"
-              title="Logout from Admin"
+              title="Log out of Admin"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Logout</span>
+              <span className="hidden sm:inline">Log Out</span>
             </button>
           )}
         </div>

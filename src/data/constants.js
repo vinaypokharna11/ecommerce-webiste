@@ -4,8 +4,8 @@ export const STORE_CONFIG = {
   whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919876543210',
   whatsappDisplay: process.env.NEXT_PUBLIC_WHATSAPP_DISPLAY || '+91 98765 43210',
   whatsappLink: process.env.NEXT_PUBLIC_WHATSAPP_LINK || `https://wa.me/${process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919876543210'}`,
-  address: '6, Honey Complex, Opposite Gunjan Cinema, Koparli Road, Gunjan, G.I.D.C, Vapi, Gujarat 396195',
-  hours: 'Mon - Sun: 9:30 AM – 9:30 PM',
+  address: '6, Honey Complex, Opposite Gunjan Cinema, Koparli Road, Gunjan, GIDC, Vapi, Gujarat 396195',
+  hours: 'Mon – Sat: 9:30 AM – 9:30 PM | Sun: 10:00 AM – 9:00 PM',
   currency: '₹',
 };
 
@@ -93,9 +93,8 @@ export const DEFAULT_HERO_SHOWCASE = [
 ];
 
 export const FEATURE_BENEFITS = [
-  { icon: 'Truck', title: 'Express Delivery', desc: 'Across India with real-time tracking updates' },
-  { icon: 'ShieldCheck', title: '100% Genuine Quality', desc: 'Direct from authorized manufacturers & artisans' },
-  { icon: 'Headphones', title: '24/7 WhatsApp Help', desc: 'Dedicated customer support on +91 98765 43210' },
+  { icon: 'Truck', title: 'Express Delivery', desc: 'Fast shipping across India with real-time tracking updates' },
+  { icon: 'ShieldCheck', title: '100% Genuine Quality', desc: 'Direct from authorized manufacturers and artisans' },
 ];
 
 export const CONTACT_TOPICS = [
@@ -112,36 +111,36 @@ export const INQUIRY_TYPES = [
   { id: 'custom', label: 'Product Customization', description: 'Custom branding, sizing, colors, or personalized hampers' },
   { id: 'corporate', label: 'Corporate Gifting', description: 'Curated gift hampers for employees, events, and clients' },
   { id: 'stock', label: 'Stock & Restock Check', description: 'Check upcoming availability for out-of-stock items' },
-  { id: 'sourcing', label: 'Custom Sourcing Request', description: 'Ask us to source a specific product not yet in catalog' },
+  { id: 'sourcing', label: 'Custom Sourcing Request', description: 'Ask us to source a specific product not yet in the catalog' },
 ];
 
 export const FAQS_DATA = [
   {
     question: 'How does WhatsApp Ordering work?',
-    answer: 'Every product card and your shopping cart has a direct "Order on WhatsApp" button. Clicking it pre-fills a message with item details, sizes, colors, and direct links so our team can immediately confirm stock and dispatch your package.',
+    answer: 'Both product cards and your shopping cart have a direct "Order on WhatsApp" button. Clicking it pre-fills a message with item details, sizes, colors, and direct links so our team can immediately confirm stock and dispatch your package.',
     q: 'How does WhatsApp Ordering work?',
-    a: 'Every product card and your shopping cart has a direct "Order on WhatsApp" button. Clicking it pre-fills a message with item details, sizes, colors, and direct links so our team can immediately confirm stock and dispatch your package.',
+    a: 'Both product cards and your shopping cart have a direct "Order on WhatsApp" button. Clicking it pre-fills a message with item details, sizes, colors, and direct links so our team can immediately confirm stock and dispatch your package.',
     category: 'Ordering & Inquiries',
   },
   {
     question: 'Can I place bulk or customized corporate orders?',
-    answer: 'Yes! Send us a message using the Contact form above or chat with our team directly on WhatsApp for wholesale tiered discounts and custom bulk pricing.',
+    answer: 'Yes! Send us a message using the contact form above or chat with our team directly on WhatsApp for wholesale tiered discounts and custom bulk pricing.',
     q: 'Can I place bulk or customized corporate orders?',
-    a: 'Yes! Send us a message using the Contact form above or chat with our team directly on WhatsApp for wholesale tiered discounts and custom bulk pricing.',
+    a: 'Yes! Send us a message using the contact form above or chat with our team directly on WhatsApp for wholesale tiered discounts and custom bulk pricing.',
     category: 'Ordering & Inquiries',
   },
   {
     question: 'What are the delivery charges and delivery times?',
-    answer: 'Standard delivery takes 3–5 business days across India. Orders above ₹999 qualify for Free Standard Delivery. Express 24–48 hour delivery is available for select metros.',
+    answer: 'Standard delivery takes 3–5 business days across India. Orders above ₹999 qualify for free standard delivery. Express 24–48-hour delivery is available for select metros.',
     q: 'What are the delivery charges and delivery times?',
-    a: 'Standard delivery takes 3–5 business days across India. Orders above ₹999 qualify for Free Standard Delivery. Express 24–48 hour delivery is available for select metros.',
+    a: 'Standard delivery takes 3–5 business days across India. Orders above ₹999 qualify for free standard delivery. Express 24–48-hour delivery is available for select metros.',
     category: 'Delivery & Shipping',
   },
   {
     question: 'Do you offer Cash on Delivery (COD)?',
-    answer: 'Yes, COD is available for select pin codes across India on orders up to ₹5,000 with a nominal verification step via WhatsApp or SMS.',
+    answer: 'Yes, COD is available for select PIN codes across India on orders up to ₹5,000 with a nominal verification step via WhatsApp or SMS.',
     q: 'Do you offer Cash on Delivery (COD)?',
-    a: 'Yes, COD is available for select pin codes across India on orders up to ₹5,000 with a nominal verification step via WhatsApp or SMS.',
+    a: 'Yes, COD is available for select PIN codes across India on orders up to ₹5,000 with a nominal verification step via WhatsApp or SMS.',
     category: 'Delivery & Shipping',
   },
   {
@@ -155,7 +154,7 @@ export const FAQS_DATA = [
 
 export const STORE_LOCATION_DETAILS = {
   name: 'Nakoda Imitation Flagship Retail Store',
-  address: '6, Honey Complex, Opposite Gunjan Cinema, Koparli Road, Gunjan, G.I.D.C, Vapi, Gujarat 396195',
+  address: '6, Honey Complex, Opposite Gunjan Cinema, Koparli Road, Gunjan, GIDC, Vapi, Gujarat 396195',
   phone: '+91 98794 51341',
   email: 'support@nakodaimitation.com',
   hoursWeekday: 'Monday – Saturday: 9:30 AM – 9:30 PM',

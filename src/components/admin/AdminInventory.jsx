@@ -161,7 +161,7 @@ export const AdminInventory = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search by product name..."
+              placeholder="Search by product name, SKU, or category..."
               className="w-full pl-10 pr-4 py-2 rounded-full bg-white border border-black/10 text-xs text-[#171717] focus:outline-none focus:ring-2 focus:ring-[#9FD842]"
             />
           </div>
@@ -240,7 +240,7 @@ export const AdminInventory = () => {
 
                     <td className="py-3 px-3">
                       <span className="font-extrabold text-sm text-[#171717]">
-                        {count} units
+                        {count} {count === 1 ? 'unit' : 'units'}
                         {isUpdating && <span className="inline-block ml-2 text-[10px] text-[#777777] animate-pulse">updating...</span>}
                       </span>
                     </td>

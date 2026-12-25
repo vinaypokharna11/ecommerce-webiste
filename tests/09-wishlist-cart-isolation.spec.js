@@ -56,7 +56,7 @@ test.describe('Wishlist & Cart User Isolation Tests', () => {
     await firstHeartBtn.click();
 
     // Wait for modal
-    await expect(page.locator('text=Save to your Wishlist ❤️')).toBeVisible();
+    await expect(page.locator('text=Save to Your Wishlist ❤️')).toBeVisible();
 
     // Switch to Sign Up tab in AuthModal
     const signupTab = page.locator('div[class*="rounded-full"] button:has-text("Create Account")');
@@ -74,7 +74,7 @@ test.describe('Wishlist & Cart User Isolation Tests', () => {
     await submitBtn.click();
 
     // Modal should close upon successful authentication
-    await expect(page.locator('text=Save to your Wishlist ❤️')).not.toBeVisible({ timeout: 10000 });
+    await expect(page.locator('text=Save to Your Wishlist ❤️')).not.toBeVisible({ timeout: 10000 });
 
     // The heart should remain selected/liked ("Remove from wishlist")
     const likedHeartBtn = page.locator('button[aria-label="Remove from wishlist"]').first();
@@ -91,14 +91,14 @@ test.describe('Wishlist & Cart User Isolation Tests', () => {
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(600);
 
-    const signupTabA = page.locator('button', { hasText: 'New? Sign Up' }).first();
+    const signupTabA = page.locator('button', { hasText: 'Create Account' }).first();
     await signupTabA.click();
     await expect(page.locator('input[placeholder*="Ramesh Kumar"]')).toBeVisible({ timeout: 8000 });
 
     await page.fill('input[placeholder*="Ramesh Kumar"]', 'Cart User A');
     await page.fill('input[type="email"]', userAEmail);
     await page.fill('input[type="password"]', 'Password@123');
-    await page.click('button[type="submit"]:has-text("Create My Account")');
+    await page.click('button[type="submit"]:has-text("Create Account")');
 
     await page.waitForURL((url) => url.pathname === '/' && !url.searchParams.has('tab'), { timeout: 12000 });
     await page.waitForSelector('#navbar-brand-logo:not(.opacity-0)', { timeout: 10000 }).catch(() => {});
@@ -153,14 +153,14 @@ test.describe('Wishlist & Cart User Isolation Tests', () => {
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(600);
 
-    const signupTabB = page.locator('button', { hasText: 'New? Sign Up' }).first();
+    const signupTabB = page.locator('button', { hasText: 'Create Account' }).first();
     await signupTabB.click();
     await expect(page.locator('input[placeholder*="Ramesh Kumar"]')).toBeVisible({ timeout: 8000 });
 
     await page.fill('input[placeholder*="Ramesh Kumar"]', 'Cart User B');
     await page.fill('input[type="email"]', userBEmail);
     await page.fill('input[type="password"]', 'Password@123');
-    await page.click('button[type="submit"]:has-text("Create My Account")');
+    await page.click('button[type="submit"]:has-text("Create Account")');
 
     await page.waitForURL((url) => url.pathname === '/' && !url.searchParams.has('tab'), { timeout: 12000 });
     await page.waitForSelector('#navbar-brand-logo:not(.opacity-0)', { timeout: 10000 }).catch(() => {});

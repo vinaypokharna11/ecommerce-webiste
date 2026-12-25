@@ -16,7 +16,7 @@ export async function PATCH(request) {
 
     if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
       return NextResponse.json(
-        { success: false, error: 'orderedIds array is required' },
+        { success: false, error: 'Ordered collection IDs are required' },
         { status: 400 }
       );
     }

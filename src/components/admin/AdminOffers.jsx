@@ -292,7 +292,7 @@ export const AdminOffers = () => {
                   {/* Usage Counter Badge */}
                   <div className="mb-4">
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#666666] bg-[#EEEEEC]/70 px-2 py-0.5 rounded-md">
-                      Redeemed: <strong className="text-[#171717] font-bold">{offer.usageCount || 0} times</strong>
+                      Redeemed: <strong className="text-[#171717] font-bold">{offer.usageCount || 0} {(offer.usageCount || 0) === 1 ? 'time' : 'times'}</strong>
                     </span>
                   </div>
                 </div>
@@ -460,7 +460,7 @@ export const AdminOffers = () => {
 
                   <div>
                     <label className="block text-xs font-bold text-[#171717] mb-1.5 uppercase tracking-wider">
-                      Min Order Amount (₹)
+                      Minimum Order Amount (₹)
                     </label>
                     <input
                       type="number"
@@ -571,7 +571,7 @@ export const AdminOffers = () => {
                 <AlertTriangle className="w-7 h-7" />
               </div>
               <h3 className="text-lg font-bold text-[#171717] mb-1">
-                Delete Promotion Offer?
+                Delete Promotional Offer?
               </h3>
               <p className="text-xs text-[#777777] max-w-xs mx-auto mb-6">
                 Are you sure you want to delete <strong className="text-[#171717]">"{offerToDelete.title}"</strong> (Code: {offerToDelete.code})? Customers will no longer be able to apply this discount.

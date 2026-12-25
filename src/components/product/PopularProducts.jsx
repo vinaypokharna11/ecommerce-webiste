@@ -71,7 +71,7 @@ export const PopularProducts = ({
               onClick={onViewAllClick}
               className="btn-apple-primary px-4 sm:px-5 py-2 sm:py-2.5 text-xs cursor-pointer"
             >
-              <span>View All Catalog</span>
+              <span>View Full Catalog</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>

@@ -29,19 +29,6 @@ import { useCatalog } from '../../context/CatalogContext';
 import { DEFAULT_HERO_SHOWCASE } from '@/data/constants';
 import { uploadToCloudinary } from '../../lib/uploadClient';
 
-// Quick image presets available in the app
-const PRESET_IMAGES = [
-  { label: 'Cabin Trolley Suitcase', url: '/assets/images/prod_trolley_wide.jpg' },
-  { label: 'Polki & Emerald Choker', url: '/assets/images/nakoda/hero.jpg' },
-  { label: 'Spiced Urad Dal Papad', url: '/assets/images/prod_papad.jpg' },
-  { label: 'Cotton Trunks (Innerwear)', url: '/assets/images/prod_innerwear.jpg' },
-  { label: 'Wireless Headphones', url: '/assets/images/prod_headphones.jpg' },
-  { label: 'Denim Jacket', url: '/assets/images/prod_denim_jacket.jpg' },
-  { label: 'Casual Sneakers', url: '/assets/images/prod_sneakers.jpg' },
-  { label: 'Succulent Plant', url: '/assets/images/hero_plant.jpg' },
-  { label: 'Backpack', url: '/assets/images/prod_backpack.jpg' },
-];
-
 const BADGE_COLOR_PRESETS = [
   { label: 'Classic Black', bg: 'bg-black', text: 'text-white' },
   { label: 'Amber Gold', bg: 'bg-[#FF9500]', text: 'text-white' },
@@ -52,7 +39,7 @@ const BADGE_COLOR_PRESETS = [
 ];
 
 export const AdminHeroShowcase = () => {
-  const { heroShowcase, updateHeroShowcase, categories, getAuthHeaders } = useCatalog();
+  const { heroShowcase, updateHeroShowcase, categories, products } = useCatalog();
 
   const [cards, setCards] = useState(() => {
     return Array.isArray(heroShowcase) && heroShowcase.length > 0
@@ -125,7 +112,7 @@ export const AdminHeroShowcase = () => {
     setModalCategory('FEATURED COLLECTION');
     setModalBadge('NEW');
     setModalBadgeBg('bg-black');
-    setModalImage('/assets/images/prod_trolley_wide.jpg');
+    setModalImage('');
     setModalImageFit('cover');
     setModalLinkCategory('all');
     setModalIsActive(true);
@@ -224,19 +211,26 @@ export const AdminHeroShowcase = () => {
     await persistCards(DEFAULT_HERO_SHOWCASE);
   };
 
-  // Image Upload handler
-  const handleFileUpload = async (e) => {
-    const file = e.target.files?.[0];
+  // Direct photo upload helper (Click or Drag & Drop)
+  const processUploadedFile = async (file) => {
     if (!file) return;
+    if (!file.type?.startsWith('image/')) {
+      setModalError('Please choose a valid image file (PNG, JPG, WebP, AVIF, or GIF).');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setModalError('Image file must be 5MB or smaller.');
+      return;
+    }
 
     setIsUploading(true);
     setModalError('');
     try {
-      const url = await uploadToCloudinary(file);
-      if (url) {
-        setModalImage(url);
+      const res = await uploadToCloudinary(file, 'nakoda_imitation/banners');
+      if (res?.url) {
+        setModalImage(res.url);
       } else {
-        setModalError('Failed to upload image. Please enter a URL instead.');
+        setModalError('Failed to upload image. Please try again.');
       }
     } catch (err) {
       setModalError(err.message || 'Image upload error.');
@@ -244,6 +238,18 @@ export const AdminHeroShowcase = () => {
       setIsUploading(false);
       if (fileInputRef.current) fileInputRef.current.value = '';
     }
+  };
+
+  const handleFileUpload = async (e) => {
+    const file = e.target.files?.[0];
+    await processUploadedFile(file);
+  };
+
+  const handleDropUpload = async (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const file = e.dataTransfer?.files?.[0];
+    await processUploadedFile(file);
   };
 
   const activeCards = cards.filter((c) => c.isActive !== false);
@@ -262,7 +268,7 @@ export const AdminHeroShowcase = () => {
             Homepage Hero Showcase Cards
           </h1>
           <p className="text-xs sm:text-sm text-[#6E6E73] max-w-2xl leading-relaxed">
-            Perform full CRUD operations on the 4 hero product cards: update photos, badges, category labels, titles, and target links with real-time homepage sync.
+            Create, edit, reorder, and manage the 4 hero product cards: update photos, badges, category labels, titles, and target links with real-time homepage sync.
           </p>
         </div>
 
@@ -586,61 +592,103 @@ export const AdminHeroShowcase = () => {
                   </div>
                 </div>
 
-                {/* Image Selection & URL */}
-                <div className="space-y-2">
+                {/* Direct Photo Upload, Preview & Optional Catalog/URL Picker */}
+                <div className="space-y-2.5">
                   <label className="block text-xs font-bold text-[#1D1D1F] uppercase tracking-wider">
-                    Product Image *
+                    Product Photo *
                   </label>
-                  
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={modalImage}
-                      onChange={(e) => setModalImage(e.target.value)}
-                      placeholder="Enter image URL or choose preset"
-                      className="flex-1 px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
-                      required
-                    />
-                    
-                    <button
-                      type="button"
-                      disabled={isUploading}
-                      onClick={() => fileInputRef.current?.click()}
-                      className="px-3.5 py-2.5 rounded-xl border border-black/15 hover:bg-neutral-100 text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shrink-0"
-                    >
-                      <Upload className="w-3.5 h-3.5 text-[#0071E3]" />
-                      <span>{isUploading ? 'Uploading...' : 'Upload'}</span>
-                    </button>
-                    
-                    <input
-                      type="file"
-                      ref={fileInputRef}
-                      onChange={handleFileUpload}
-                      accept="image/*"
-                      className="hidden"
-                    />
+
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileUpload}
+                    accept="image/jpeg,image/png,image/webp,image/avif,image/gif,image/*"
+                    className="hidden"
+                  />
+
+                  <div
+                    onDragOver={(e) => e.preventDefault()}
+                    onDrop={handleDropUpload}
+                    onClick={() => !isUploading && fileInputRef.current?.click()}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if ((e.key === 'Enter' || e.key === ' ') && !isUploading) {
+                        e.preventDefault();
+                        fileInputRef.current?.click();
+                      }
+                    }}
+                    className="flex items-center gap-3.5 p-3 rounded-2xl border-2 border-dashed border-black/15 hover:border-[#0071E3] bg-[#F5F5F7]/60 hover:bg-[#F0F7FF] transition-colors cursor-pointer"
+                  >
+                    {modalImage ? (
+                      <div className="relative w-16 h-16 rounded-xl overflow-hidden bg-white border border-black/10 shrink-0">
+                        <img
+                          src={modalImage}
+                          alt={modalTitle || 'Showcase preview'}
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-16 h-16 rounded-xl bg-white border border-black/10 flex items-center justify-center text-[#0071E3] shrink-0">
+                        <ImageIcon className="w-6 h-6" />
+                      </div>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                      <p className="text-xs font-bold text-[#1D1D1F] flex items-center gap-1.5">
+                        <Upload className="w-3.5 h-3.5 text-[#0071E3]" />
+                        <span>{isUploading ? 'Uploading photo...' : modalImage ? 'Click or drop a photo to replace' : 'Click or drag & drop photo here'}</span>
+                      </p>
+                      <p className="text-[11px] text-[#6E6E73] mt-0.5">
+                        Direct upload (JPG, PNG, WebP, AVIF up to 5MB)
+                      </p>
+                    </div>
+
+                    {modalImage && !isUploading && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModalImage('');
+                        }}
+                        className="p-1.5 rounded-full bg-white hover:bg-red-50 text-[#6E6E73] hover:text-red-600 border border-black/10 shrink-0 cursor-pointer"
+                        title="Remove current photo"
+                        aria-label="Remove photo"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
 
-                  {/* Preset Quick Chips */}
-                  <div className="pt-1">
-                    <span className="text-[11px] text-[#6E6E73] block mb-1.5">Quick image library:</span>
-                    <div className="flex items-center gap-1.5 flex-wrap max-h-24 overflow-y-auto">
-                      {PRESET_IMAGES.map((p) => (
-                        <button
-                          key={p.url}
-                          type="button"
-                          onClick={() => setModalImage(p.url)}
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
-                            modalImage === p.url
-                              ? 'bg-[#0071E3] text-white border-[#0071E3]'
-                              : 'bg-neutral-100 text-[#1D1D1F] border-transparent hover:border-black/20'
-                          }`}
-                        >
-                          {p.label}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  {/* Optional live catalog product image picker (real store products only) */}
+                  {Array.isArray(products) && products.length > 0 && (
+                    <select
+                      value=""
+                      onChange={(e) => {
+                        if (e.target.value) setModalImage(e.target.value);
+                      }}
+                      className="w-full px-3.5 py-2 rounded-xl border border-black/15 text-xs focus:outline-none focus:ring-2 focus:ring-[#0071E3] bg-white text-[#1D1D1F]"
+                    >
+                      <option value="">Or pick photo from your live catalog products...</option>
+                      {products
+                        .filter((p) => p && !p.isDeleted && p.image)
+                        .map((p) => (
+                          <option key={p.id} value={p.image}>
+                            {p.name} ({p.categoryName || p.category || 'Product'})
+                          </option>
+                        ))}
+                    </select>
+                  )}
+
+                  {/* Image URL field (auto-filled after upload or manual paste) */}
+                  <input
+                    type="text"
+                    value={typeof modalImage === 'string' ? modalImage : ''}
+                    onChange={(e) => setModalImage(e.target.value)}
+                    placeholder="Uploaded image URL or paste direct image link"
+                    className="w-full px-3.5 py-2 rounded-xl border border-black/15 text-xs text-[#6E6E73] focus:text-[#1D1D1F] focus:outline-none focus:ring-2 focus:ring-[#0071E3]"
+                    required
+                  />
                 </div>
 
                 {/* Target Link Category & Image Fit */}
@@ -655,14 +703,6 @@ export const AdminHeroShowcase = () => {
                       className="w-full px-3.5 py-2.5 rounded-xl border border-black/15 text-sm focus:outline-none focus:ring-2 focus:ring-[#0071E3] bg-white"
                     >
                       <option value="all">All Catalog</option>
-                      <option value="bags-luggage">Bags & Trolleys</option>
-                      <option value="jewelry">Jewelry & Watches</option>
-                      <option value="food-grocery">Papad & Grocery</option>
-                      <option value="undergarments">Undergarments</option>
-                      <option value="electronics">Electronics</option>
-                      <option value="clothing">Fashion & Apparel</option>
-                      <option value="footwear">Footwear & Shoes</option>
-                      <option value="home-living">Home & Living</option>
                       {categories.map((cat) => (
                         <option key={cat.id} value={cat.id}>
                           {cat.name}

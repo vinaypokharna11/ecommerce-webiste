@@ -90,7 +90,7 @@ export async function POST(request, { params }) {
     }
     if (cleanComment.length > 2000) {
       return NextResponse.json(
-        { success: false, error: 'Review comment cannot exceed 2000 characters' },
+        { success: false, error: 'Review comment cannot exceed 2,000 characters' },
         { status: 400 }
       );
     }

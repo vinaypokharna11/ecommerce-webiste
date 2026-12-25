@@ -30,10 +30,10 @@ if (typeof setInterval !== 'undefined') {
  * @param {number} windowMs Time window in milliseconds (default: 60,000ms = 1 minute)
  * @returns {{ isAllowed: boolean, remaining: number, resetTime: number, retryAfterSec: number }}
  */
-export function checkRateLimit(key, maxAttempts = 5, windowMs = 60 * 1000) {
-  // During local testing/development, allow higher capacity for localhost to avoid test flakiness
+export function checkRateLimit(key, maxAttempts = 5, windowMs = 60 * 1000, options = {}) {
+  // During local testing/development, allow higher capacity for localhost unless strict mode is requested
   const isLocalhost = key.includes('127.0.0.1') || key.includes('::1') || key.includes('localhost');
-  const effectiveMax = (process.env.NODE_ENV !== 'production' && isLocalhost)
+  const effectiveMax = (!options.strict && process.env.NODE_ENV !== 'production' && isLocalhost)
     ? Math.max(maxAttempts, 200)
     : maxAttempts;
 

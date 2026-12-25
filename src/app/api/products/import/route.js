@@ -28,7 +28,7 @@ export async function POST(request) {
 
     if (products.length > 5000) {
       return NextResponse.json(
-        { success: false, error: 'Maximum 5,000 products allowed per bulk import batch.' },
+        { success: false, error: 'A maximum of 5,000 products is allowed per bulk import batch.' },
         { status: 400 }
       );
     }

@@ -2,135 +2,12 @@
 
 import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { 
-  CATALOG_CATEGORIES as DEFAULT_CATALOG_CATEGORIES, 
-  CATEGORIES as DEFAULT_HOME_CATEGORIES,
   STORE_CONFIG as DEFAULT_STORE_CONFIG,
   DEFAULT_EXPLORE_SECTION,
   DEFAULT_HERO_SHOWCASE,
-  HERO_ASSETS
 } from '../data/constants';
 
-// Initial default offers
-export const DEFAULT_OFFERS = [
-  {
-    id: 'electronics',
-    title: '20% OFF',
-    subtitle: 'on Electronics',
-    code: 'ELEC20',
-    discountPercent: 20,
-    category: 'electronics',
-    description: 'Valid on all wireless audio, smartwatches, speakers, and accessories.',
-    gradient: 'from-[#6257FF] to-[#4F46E5]',
-    bgLight: 'bg-[#F5F3FF]',
-    textColor: 'text-[#6257FF]',
-    borderColor: 'border-[#EAE6FD]',
-    badgeColor: 'bg-[#EDE9FE] text-[#6257FF]',
-    icon: '🎧',
-    expiry: 'Valid till Aug 31',
-    popular: false,
-    isActive: true,
-  },
-  {
-    id: 'fashion',
-    title: '30% OFF',
-    subtitle: 'on Fashion',
-    code: 'FASH30',
-    discountPercent: 30,
-    category: 'clothing',
-    description: 'Valid on all clothing, footwear, shirts, jackets, and casual wear.',
-    gradient: 'from-[#EC5AC8] to-[#BE185D]',
-    bgLight: 'bg-[#FFF0FB]',
-    textColor: 'text-[#EC5AC8]',
-    borderColor: 'border-[#FCD6F2]',
-    badgeColor: 'bg-[#FCE7F3] text-[#EC5AC8]',
-    icon: '👕',
-    expiry: 'Valid till Sep 5',
-    popular: true,
-    isActive: true,
-  },
-  {
-    id: 'home',
-    title: '15% OFF',
-    subtitle: 'on Home & Living',
-    code: 'HOME15',
-    discountPercent: 15,
-    category: 'home-living',
-    description: 'Valid on ceramic diffusers, potted plants, decorative items, and home essentials.',
-    gradient: 'from-[#8B5CF6] to-[#7C3AED]',
-    bgLight: 'bg-[#F5F3FF]',
-    textColor: 'text-[#8B5CF6]',
-    borderColor: 'border-[#DDD6FE]',
-    badgeColor: 'bg-[#EDE9FE] text-[#8B5CF6]',
-    icon: '🏠',
-    expiry: 'Valid till Sep 10',
-    popular: false,
-    isActive: true,
-  },
-  {
-    id: 'accessories',
-    title: '25% OFF',
-    subtitle: 'on Accessories',
-    code: 'ACC25',
-    discountPercent: 25,
-    category: 'accessories',
-    description: 'Flat 25% off on backpacks, wallets, sunglasses, and all accessories.',
-    gradient: 'from-[#0891B2] to-[#0E7490]',
-    bgLight: 'bg-[#F0F9FF]',
-    textColor: 'text-[#0891B2]',
-    borderColor: 'border-[#BAE6FD]',
-    badgeColor: 'bg-[#E0F2FE] text-[#0891B2]',
-    icon: '🕶️',
-    expiry: 'Valid till Aug 28',
-    popular: false,
-    isActive: true,
-  },
-  {
-    id: 'footwear',
-    title: '35% OFF',
-    subtitle: 'on Footwear',
-    code: 'FEET35',
-    discountPercent: 35,
-    category: 'footwear',
-    description: 'Sneakers, loafers, running shoes — all footwear at 35% off!',
-    gradient: 'from-[#059669] to-[#047857]',
-    bgLight: 'bg-[#F0FDF4]',
-    textColor: 'text-[#059669]',
-    borderColor: 'border-[#BBF7D0]',
-    badgeColor: 'bg-[#D1FAE5] text-[#059669]',
-    icon: '👟',
-    expiry: 'Valid till Sep 15',
-    popular: false,
-    isActive: true,
-  },
-  {
-    id: 'gifting',
-    title: '10% OFF',
-    subtitle: 'on Gift Hampers',
-    code: 'GIFT10',
-    discountPercent: 10,
-    category: 'accessories',
-    description: 'Special discount on all curated gift boxes and festive hampers.',
-    gradient: 'from-[#D97706] to-[#B45309]',
-    bgLight: 'bg-[#FFFBEB]',
-    textColor: 'text-[#D97706]',
-    borderColor: 'border-[#FDE68A]',
-    badgeColor: 'bg-[#FEF3C7] text-[#D97706]',
-    icon: '🎁',
-    expiry: 'Valid till Sep 20',
-    popular: false,
-    isActive: true,
-  },
-];
-
-// Unified default categories with consistent counts
-export const INITIAL_CATEGORIES = [
-  { id: 'clothing', name: 'Clothing', icon: 'Shirt', color: '#EC5AC8', accentBg: 'bg-[#FFF0FB]', iconColor: 'text-[#EC5AC8]', itemCount: '4 Items', count: 4, description: 'Shirts, jackets, and trendy apparel' },
-  { id: 'footwear', name: 'Footwear', icon: 'Footprints', color: '#059669', accentBg: 'bg-[#F0FDF4]', iconColor: 'text-[#059669]', itemCount: '3 Items', count: 3, description: 'Sneakers, runners, and leather loafers' },
-  { id: 'electronics', name: 'Electronics', icon: 'Headphones', color: '#6257FF', accentBg: 'bg-[#F5F3FF]', iconColor: 'text-[#6257FF]', itemCount: '4 Items', count: 4, description: 'Audio gear, smartwatches & speakers' },
-  { id: 'accessories', name: 'Accessories', icon: 'Watch', color: '#0891B2', accentBg: 'bg-[#F0F9FF]', iconColor: 'text-[#0891B2]', itemCount: '3 Items', count: 3, description: 'Bags, wallets, sunglasses & gifts' },
-  { id: 'home-living', name: 'Home & Living', icon: 'Armchair', color: '#8B5CF6', accentBg: 'bg-[#F5F3FF]', iconColor: 'text-[#8B5CF6]', itemCount: '2 Items', count: 2, description: 'Plants, aroma diffusers & home decor' },
-  { id: 'beauty', name: 'Beauty & Care', icon: 'Sparkles', color: '#EC5AC8', accentBg: 'bg-[#FFF0FB]', iconColor: 'text-[#EC5AC8]', itemCount: '0 Items', count: 0, description: 'Skincare, wellness & self-care items' },
-];
+export const DEFAULT_OFFERS = [];
 
 const STORAGE_KEYS = {
   PRODUCTS: 'shopease_admin_products_v1',
@@ -145,18 +22,15 @@ const STORAGE_KEYS = {
 const CatalogContext = createContext(null);
 
 export const CatalogProvider = ({ children, initialData = null }) => {
-  // 1. Deterministic Initial States (Guarantees matching Server HTML and initial Client DOM)
-  const [products, setProducts] = useState(() => initialData?.products || []);
-  const [categories, setCategories] = useState(() => initialData?.categories || INITIAL_CATEGORIES);
+  // 1. Database-only initial state (never populate dummy/seed categories or products)
+  const [products, setProducts] = useState(() => (Array.isArray(initialData?.products) ? initialData.products : []));
+  const [categories, setCategories] = useState(() => (Array.isArray(initialData?.categories) ? initialData.categories : []));
   const [offers, setOffers] = useState(() => (Array.isArray(initialData?.offers) ? initialData.offers : []));
+  const [isCatalogLoading, setIsCatalogLoading] = useState(() => !initialData || (!Array.isArray(initialData.categories) && !Array.isArray(initialData.products)));
   const [storeConfig, setStoreConfig] = useState(() => initialData?.storeConfig || DEFAULT_STORE_CONFIG);
   const [exploreSection, setExploreSection] = useState(() => initialData?.exploreSection || DEFAULT_EXPLORE_SECTION);
   const [heroShowcase, setHeroShowcase] = useState(() => initialData?.heroShowcase || DEFAULT_HERO_SHOWCASE);
-  const [activities, setActivities] = useState(() => [
-    { id: 1, title: 'Store Catalog Initialized', time: 'Just now', type: 'system', icon: 'Sparkles' },
-    { id: 2, title: '16 default products loaded', time: 'Just now', type: 'product', icon: 'Package' },
-    { id: 3, title: '6 promotional offers active', time: 'Just now', type: 'offer', icon: 'Tag' },
-  ]);
+  const [activities, setActivities] = useState([]);
 
   const isHydratedRef = useRef(false);
   const adminOffersScopeRef = useRef(false);
@@ -179,16 +53,14 @@ export const CatalogProvider = ({ children, initialData = null }) => {
     }
   }, [initialData]);
 
-  // Load user settings and transient metadata on mount
+  // Load user settings and clean up legacy cached seed data on mount
   useEffect(() => {
     try {
-      // Clean up legacy localStorage products, offers, and explore to prevent zombie resurrection
+      // Clean up legacy localStorage catalog data so DB state is always authoritative
       localStorage.removeItem(STORAGE_KEYS.PRODUCTS);
+      localStorage.removeItem(STORAGE_KEYS.CATEGORIES);
       localStorage.removeItem(STORAGE_KEYS.OFFERS);
       localStorage.removeItem(STORAGE_KEYS.EXPLORE);
-
-      const savedCats = localStorage.getItem(STORAGE_KEYS.CATEGORIES);
-      if (savedCats) setCategories(JSON.parse(savedCats));
 
       const savedConfig = localStorage.getItem(STORAGE_KEYS.CONFIG);
       if (savedConfig) {
@@ -220,15 +92,6 @@ export const CatalogProvider = ({ children, initialData = null }) => {
       isHydratedRef.current = true;
     }
   }, []);
-
-  useEffect(() => {
-    if (!isHydratedRef.current) return;
-    try {
-      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(categories));
-    } catch (e) {
-      console.warn('Failed to save categories to localStorage', e);
-    }
-  }, [categories]);
 
   useEffect(() => {
     if (!isHydratedRef.current) return;
@@ -269,7 +132,8 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   }, []);
 
   // Fetch full live catalog from single unified backend endpoint
-  const fetchCatalogData = useCallback(async () => {
+  const fetchCatalogData = useCallback(async ({ showSpinner = false } = {}) => {
+    if (showSpinner) setIsCatalogLoading(true);
     try {
       const res = await fetch('/api/catalog', { cache: 'no-store' });
       const data = await res.json();
@@ -302,15 +166,30 @@ export const CatalogProvider = ({ children, initialData = null }) => {
         } else if (Array.isArray(data.storeConfig?.heroShowcase) && data.storeConfig.heroShowcase.length > 0) {
           setHeroShowcase(data.storeConfig.heroShowcase);
         }
+        return data;
       }
     } catch (err) {
-      console.info('Using local client cache for catalog');
+      console.info('Catalog fetch retry pending:', err?.message || 'network');
+    } finally {
+      setIsCatalogLoading(false);
     }
+    return null;
   }, []);
 
-  // Initial Sync on Client Mount
+  // Initial Sync on Client Mount (+ retry once if DB returned empty while warming up)
   useEffect(() => {
-    fetchCatalogData();
+    let retryTimer = null;
+    fetchCatalogData({ showSpinner: categories.length === 0 || products.length === 0 }).then((data) => {
+      const empty = !data?.success || ((data.products?.length || 0) === 0 && (data.categories?.length || 0) === 0);
+      if (empty) {
+        retryTimer = setTimeout(() => {
+          fetchCatalogData({ showSpinner: true });
+        }, 1500);
+      }
+    });
+    return () => {
+      if (retryTimer) clearTimeout(retryTimer);
+    };
   }, [fetchCatalogData]);
 
   // Broadcast to other open browser tabs with deduplication ID
@@ -586,7 +465,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
 
   const updateProduct = useCallback(async (id, updatedFields) => {
     const cleanId = String(id || '').trim();
-    if (!cleanId) return { success: false, error: 'Product ID required' };
+    if (!cleanId) return { success: false, error: 'Product ID is required' };
 
     let originalProduct = null;
     let mergedProduct = null;
@@ -647,7 +526,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
 
   const deleteProduct = useCallback(async (id) => {
     const cleanId = String(id || '').trim();
-    if (!cleanId) return { success: false, error: 'Product ID required' };
+    if (!cleanId) return { success: false, error: 'Product ID is required' };
 
     let originalProduct = null;
     setProducts((prev) => {
@@ -753,7 +632,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
 
   const updateProductStock = useCallback(async (id, countOrDelta, isDelta = false) => {
     const cleanId = String(id || '').trim();
-    if (!cleanId) return { success: false, error: 'Product ID required' };
+    if (!cleanId) return { success: false, error: 'Product ID is required' };
 
     let originalProduct = null;
     let optimisticProduct = null;
@@ -811,7 +690,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
 
   const restoreProduct = useCallback(async (id) => {
     const cleanId = String(id || '').trim();
-    if (!cleanId) return { success: false, error: 'Product ID required' };
+    if (!cleanId) return { success: false, error: 'Product ID is required' };
     try {
       const res = await fetch(`/api/products/${cleanId}/restore`, {
         method: 'POST',
@@ -843,7 +722,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
           : p
       )
     );
-    logActivity(`Bulk moved ${productIds.length} products to "${newCategoryName || newCategory}"`, 'bulk', 'Layers');
+    logActivity(`Bulk moved ${productIds.length} ${productIds.length === 1 ? 'product' : 'products'} to "${newCategoryName || newCategory}"`, 'bulk', 'Layers');
 
     try {
       const res = await fetch('/api/products/bulk', {
@@ -891,7 +770,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
         return p;
       })
     );
-    logActivity(`Applied ${discountPercent}% discount to ${productIds.length} products`, 'offer', 'Tag');
+    logActivity(`Applied ${discountPercent}% discount to ${productIds.length} ${productIds.length === 1 ? 'product' : 'products'}`, 'offer', 'Tag');
 
     try {
       const res = await fetch('/api/products/bulk', {
@@ -924,7 +803,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
 
     setProducts((prev) => prev.filter((p) => !idSet.has(String(p.id).trim())));
     broadcastLocal('PRODUCTS_BULK_DELETED', { ids: productIds });
-    logActivity(`Bulk deleted ${productIds.length} products`, 'delete', 'Trash2');
+    logActivity(`Bulk deleted ${productIds.length} ${productIds.length === 1 ? 'product' : 'products'}`, 'delete', 'Trash2');
 
     try {
       const res = await fetch('/api/products/bulk', {
@@ -960,7 +839,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
           : p
       )
     );
-    logActivity(`Bulk updated stock for ${productIds.length} products to ${stockStatus}`, 'inventory', 'Package');
+    logActivity(`Bulk updated stock for ${productIds.length} ${productIds.length === 1 ? 'product' : 'products'} to "${String(stockStatus || '').replace(/_/g, ' ')}"`, 'inventory', 'Package');
 
     try {
       const res = await fetch('/api/products/bulk', {
@@ -1273,7 +1152,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   const updateExploreSection = useCallback(async (updatedExplore) => {
     setExploreSection((prev) => ({ ...prev, ...updatedExplore }));
     broadcastLocal('EXPLORE_UPDATED', { exploreSection: updatedExplore });
-    logActivity('Updated explore collections section', 'settings', 'Compass');
+    logActivity('Updated Explore Collections section', 'settings', 'Compass');
 
     try {
       const res = await fetch('/api/explore', {
@@ -1466,7 +1345,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
       return { ...prev, collections: reordered };
     });
 
-    logActivity('Reordered explore collections', 'settings', 'ArrowUp');
+    logActivity('Reordered Explore Collections', 'settings', 'ArrowUp');
     try {
       const res = await fetch('/api/explore/collections/reorder', {
         method: 'PATCH',
@@ -1499,7 +1378,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
     const cardsToSave = Array.isArray(updatedCards) ? updatedCards : DEFAULT_HERO_SHOWCASE;
     setHeroShowcase(cardsToSave);
     broadcastLocal('HERO_SHOWCASE_UPDATED', { heroShowcase: cardsToSave });
-    logActivity('Updated hero showcase 2x2 cards', 'settings', 'Sparkles');
+    logActivity('Updated Hero Showcase 2×2 cards', 'settings', 'Sparkles');
 
     try {
       const res = await fetch('/api/hero-showcase', {
@@ -1546,7 +1425,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
   }, [getAuthHeaders, fetchCatalogData, logActivity]);
 
   const saveCurrentAsMasterSeed = useCallback(async () => {
-    logActivity('Saving current catalog as updateable master seed template...', 'system', 'Save');
+    logActivity('Saving current catalog as updatable master seed template...', 'system', 'Save');
     try {
       const res = await fetch('/api/admin/seed', {
         method: 'POST',
@@ -1688,6 +1567,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
     catalogStats,
     storefrontCategories,
     homePopularProducts,
+    isCatalogLoading,
     isLiveConnected,
     // Operations
     addProduct,
@@ -1742,6 +1622,7 @@ export const CatalogProvider = ({ children, initialData = null }) => {
     catalogStats,
     storefrontCategories,
     homePopularProducts,
+    isCatalogLoading,
     isLiveConnected,
     addProduct,
     updateProduct,

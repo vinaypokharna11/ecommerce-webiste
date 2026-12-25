@@ -268,7 +268,7 @@ export function UnifiedChatWindow({
             <div className="flex items-center gap-2">
               <h3 className="font-extrabold text-sm sm:text-base text-[#171717] truncate">
                 {role === 'customer'
-                  ? 'Nakoda Store Support'
+                  ? 'Nakoda Imitation Support'
                   : conversation?.customerName || 'Customer'}
               </h3>
               {isOrderChat && (
@@ -490,7 +490,7 @@ export function UnifiedChatWindow({
         </form>
 
         <div className="flex items-center justify-between mt-1.5 px-1 text-[10px] text-[#888888]">
-          <span>Press Enter to send • Shift + Enter for new line</span>
+          <span>Press Enter to send • Shift+Enter for a new line</span>
           <span>{inputText.length > 0 && `${inputText.length} / 4000`}</span>
         </div>
       </div>

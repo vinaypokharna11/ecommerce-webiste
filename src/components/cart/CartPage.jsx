@@ -32,7 +32,7 @@ import { firePartyPopper } from '@/utils/confetti';
 import { orderService } from '@/services/orderService';
 import { offerService } from '@/services/offerService';
 import { formatPrice } from '@/utils/formatPrice';
-import { getProductSizes, isProductSizeAvailable, getProductColors, getProductColorHex } from '@/utils/productOptions';
+import { getProductAvailableSizes, getProductColors, getProductColorHex } from '@/utils/productOptions';
 import { createCartWhatsAppUrl } from '@/utils/whatsapp';
 
 const SHIPPING_THRESHOLD = 999;
@@ -70,10 +70,10 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
   const validate = () => {
     const e = {};
     if (!form.name.trim()) e.name = 'Name is required';
-    if (!form.phone.trim() || !/^\+?[\d\s\-]{7,15}$/.test(form.phone)) e.phone = 'Valid phone is required';
+    if (!form.phone.trim() || !/^\+?[\d\s\-]{7,15}$/.test(form.phone)) e.phone = 'Valid phone number is required';
     if (!form.address.trim()) e.address = 'Address is required';
     if (!form.city.trim()) e.city = 'City is required';
-    if (!form.pincode.trim() || !/^\d{5,6}$/.test(form.pincode)) e.pincode = 'Valid pincode is required';
+    if (!form.pincode.trim() || !/^\d{5,6}$/.test(form.pincode)) e.pincode = 'Valid PIN code is required';
     setErrors(e);
     return Object.keys(e).length === 0;
   };
@@ -270,7 +270,7 @@ const CheckoutModal = ({ cartList, products = [], subtotal, promoDiscountAmount,
                   value={form.address}
                   onChange={(e) => setForm({ ...form, address: e.target.value })}
                   rows={2}
-                  placeholder="Flat / House No., Apartment name, Street"
+                  placeholder="Flat / House No., Apartment Name, Street"
                   className="w-full px-4 py-2.5 rounded-2xl bg-[#F5F5F7]/60 border border-black/5 text-xs sm:text-sm text-[#1D1D1F] outline-none focus:ring-2 focus:ring-[#1D1D1F] focus:bg-white resize-none transition-all"
                 />
                 {errors.address && <p className="text-[11px] text-red-500 mt-1">{errors.address}</p>}
@@ -738,7 +738,7 @@ export const CartPage = ({
               </div>
               <h2 className="text-xl font-extrabold text-[#1D1D1F]">Your Cart is Empty</h2>
               <p className="text-xs sm:text-sm text-[#666666] mt-1 max-w-sm mx-auto">
-                Looks like you haven&apos;t added any items to your shopping bag yet.
+                Looks like you haven&apos;t added any items to your shopping cart yet.
               </p>
               <button
                 onClick={onExploreCatalog}
@@ -757,7 +757,7 @@ export const CartPage = ({
                     <Truck className="w-4 h-4 text-[#0071E3]" />
                     <span>
                       {amountToFreeShipping === 0
-                        ? '🎉 You qualified for FREE Delivery!'
+                        ? '🎉 You qualify for FREE Delivery!'
                         : `Add ${STORE_CONFIG.currency}${amountToFreeShipping} more to get FREE Delivery`}
                     </span>
                   </div>
@@ -784,7 +784,7 @@ export const CartPage = ({
                       const isUnavailable = !liveProduct || liveProduct.isDeleted || liveProduct.status === 'inactive' || liveProduct.status === 'archived';
                       const isOutOfStock = !isUnavailable && (liveProduct.stockCount <= 0 || liveProduct.stockStatus === 'out_of_stock');
                       const isStockInsufficient = !isUnavailable && !isOutOfStock && liveProduct.stockCount < item.quantity;
-                      const availableSizes = getProductSizes(fullProduct);
+                      const availableSizes = getProductAvailableSizes(fullProduct);
                       const activeSize = item.selectedSize || (availableSizes.length > 0 ? availableSizes[0] : null);
                       const isSelected = selectedItemId === item.id;
 
@@ -838,65 +838,39 @@ export const CartPage = ({
                                   Only {liveProduct.stockCount} in stock
                                 </span>
                               )}
+                              {!isUnavailable && !isOutOfStock && !isStockInsufficient && typeof liveProduct?.stockCount === 'number' && liveProduct.stockCount > 0 && liveProduct.stockCount < 5 && (
+                                <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200/70">
+                                  Only {liveProduct.stockCount} {liveProduct.stockCount === 1 ? 'product' : 'products'} left
+                                </span>
+                              )}
                             </div>
                             <h3 className={`text-xs sm:text-sm font-bold mt-0.5 ${isUnavailable || isOutOfStock ? 'text-rose-700 line-through' : 'text-[#1D1D1F]'}`}>{item.name}</h3>
 
-                            {/* Size Option Selector (Only for Clothing & Shoes with at least one available size) */}
-                            {availableSizes.length > 0 && availableSizes.some((sz) => isProductSizeAvailable(fullProduct, sz)) && (
+                            {/* Size Option Selector (Show ONLY available sizes) */}
+                            {availableSizes.length > 0 && (
                               <div className="mt-2 flex items-center gap-1.5 flex-wrap">
                                 <span className="text-[11px] font-bold text-[#777777] uppercase tracking-wider">
                                   Size:
                                 </span>
                                 <div className="flex flex-wrap items-center gap-1">
                                   {availableSizes.map((sz) => {
-                                    const isAvailable = isProductSizeAvailable(fullProduct, sz);
                                     const isSzSelected = activeSize === sz;
                                     return (
                                       <button
                                         key={sz}
                                         type="button"
-                                        disabled={!isAvailable}
                                         onClick={(e) => { 
                                           e.stopPropagation(); 
-                                          if (isAvailable && onUpdateSize) onUpdateSize(item.id, sz); 
+                                          if (onUpdateSize) onUpdateSize(item.id, sz); 
                                         }}
-                                        title={isAvailable ? `Select Size ${sz}` : `Size ${sz} is out of stock`}
-                                        className={`relative overflow-hidden px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all ${
-                                          !isAvailable
-                                            ? 'bg-black/[0.03] text-[#86868B] border border-dashed border-black/15 cursor-not-allowed opacity-50'
-                                            : isSzSelected
-                                            ? 'bg-[#1D1D1F] text-white shadow-xs scale-105 cursor-pointer'
-                                            : 'bg-[#F5F5F7] text-[#555555] hover:bg-[#E8E8ED] hover:text-[#1D1D1F] border border-black/5 cursor-pointer'
+                                        title={`Select Size ${sz}`}
+                                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold transition-all cursor-pointer ${
+                                          isSzSelected
+                                            ? 'bg-[#1D1D1F] text-white shadow-xs scale-105'
+                                            : 'bg-[#F5F5F7] text-[#555555] hover:bg-[#E8E8ED] hover:text-[#1D1D1F] border border-black/5'
                                         }`}
                                       >
                                         <span>{sz}</span>
-                                        {!isAvailable && (
-                                          <svg
-                                            className="absolute inset-0 w-full h-full pointer-events-none text-black/40"
-                                            viewBox="0 0 100 100"
-                                            preserveAspectRatio="none"
-                                            aria-hidden="true"
-                                          >
-                                            <line
-                                              x1="0"
-                                              y1="100"
-                                              x2="100"
-                                              y2="0"
-                                              stroke="currentColor"
-                                              strokeWidth="1.5"
-                                              vectorEffect="non-scaling-stroke"
-                                            />
-                                            <line
-                                              x1="0"
-                                              y1="0"
-                                              x2="100"
-                                              y2="100"
-                                              stroke="currentColor"
-                                              strokeWidth="1.5"
-                                              vectorEffect="non-scaling-stroke"
-                                            />
-                                          </svg>
-                                        )}
                                       </button>
                                     );
                                   })}
@@ -979,13 +953,15 @@ export const CartPage = ({
 
                                   return (
                                     <button
-                                      disabled={item.quantity >= maxStock}
                                       onClick={(e) => {
                                         e.stopPropagation();
-                                        if (item.quantity >= maxStock) return;
-                                        onUpdateQuantity(item.id, Math.min(maxStock, item.quantity + 1));
+                                        onUpdateQuantity(item.id, item.quantity + 1);
                                       }}
-                                      className="w-6 h-6 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center font-bold hover:bg-[#000000] transition-colors disabled:opacity-30 disabled:cursor-not-allowed"
+                                      className={`w-6 h-6 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center font-bold transition-colors cursor-pointer ${
+                                        item.quantity >= maxStock
+                                          ? 'opacity-40'
+                                          : 'hover:bg-[#000000]'
+                                      }`}
                                       title={item.quantity >= maxStock ? `Only ${maxStock} in stock` : 'Increase quantity'}
                                     >
                                       <Plus className="w-3 h-3" />
@@ -1069,7 +1045,7 @@ export const CartPage = ({
                         <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                         <div>
                           <span className="font-bold block">Items Unavailable</span>
-                          <span>Some items in your bag are no longer available or out of stock. Please remove them to proceed.</span>
+                          <span>Some items in your cart are no longer available or are out of stock. Please remove them to proceed.</span>
                         </div>
                       </div>
                     )}
@@ -1143,7 +1119,7 @@ export const CartPage = ({
                       className="px-3 py-1.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-extrabold text-[11px] shadow-sm active:scale-95 transition-all flex items-center gap-1 cursor-pointer"
                     >
                       <ShoppingBag className="w-3 h-3" />
-                      <span>Move to Bag</span>
+                      <span>Move to Cart</span>
                     </button>
                     <button
                       onClick={() => onToggleFavorite && onToggleFavorite(prod)}
@@ -1191,7 +1167,7 @@ export const CartPage = ({
           const selItem = cartList.find(i => i.id === selectedItemId);
           if (!selItem) return null;
           const selProduct = products?.find((p) => p.id === selItem.id || p.id === selItem.productId) || selItem;
-          const selSizes = getProductSizes(selProduct);
+          const selSizes = getProductAvailableSizes(selProduct);
           const selActiveSize = selItem.selectedSize || (selSizes.length > 0 ? selSizes[0] : null);
           return (
             <motion.div

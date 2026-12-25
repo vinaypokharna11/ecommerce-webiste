@@ -153,7 +153,7 @@ const EditProfileModal = ({ profile, onClose, onSave }) => {
     const cleaned = raw.replace(/[^a-zA-Z\s]/g, '');
     setForm((prev) => ({ ...prev, name: cleaned }));
     if (raw !== cleaned) {
-      setError('Special characters and numbers are not allowed in name.');
+      setError('Special characters and numbers are not allowed in your name.');
     } else {
       setError('');
     }
@@ -164,7 +164,7 @@ const EditProfileModal = ({ profile, onClose, onSave }) => {
     setForm((prev) => ({ ...prev, email: raw }));
     const trimmed = raw.trim();
     if (trimmed && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
-      setError('Please enter a valid email address (e.g. name@domain.com)');
+      setError('Please enter a valid email address (e.g., name@domain.com).');
     } else {
       setError('');
     }
@@ -417,7 +417,7 @@ const OrderDetailsModal = ({ order, onClose, onOpenChat }) => {
           className="w-full py-3 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-extrabold text-xs sm:text-sm shadow-sm flex items-center justify-center gap-2 active:scale-95 transition-all cursor-pointer"
         >
           <MessageSquare className="w-4 h-4 text-[#9FD842]" />
-          <span>Chat With Seller About Order</span>
+          <span>Chat with Seller About Order</span>
         </button>
       </div>
     </SheetModal>
@@ -505,11 +505,10 @@ const NakodaSuggestionModal = ({ isOpen, onClose, user }) => {
                   key={c.id}
                   type="button"
                   onClick={() => setSuggestionType(c.id)}
-                  className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${
-                    suggestionType === c.id
-                      ? 'bg-[#1D1D1F] border-[#1D1D1F] text-white shadow-sm'
-                      : 'bg-[#F5F5F7]/60 border-black/5 text-[#555] hover:bg-white'
-                  }`}
+                  className={`p-2.5 rounded-2xl border text-left transition-all cursor-pointer ${suggestionType === c.id
+                    ? 'bg-[#1D1D1F] border-[#1D1D1F] text-white shadow-sm'
+                    : 'bg-[#F5F5F7]/60 border-black/5 text-[#555] hover:bg-white'
+                    }`}
                 >
                   <span className={`text-xs font-extrabold block ${suggestionType === c.id ? 'text-white' : 'text-[#1D1D1F]'}`}>{c.label}</span>
                   <span className={`text-[10px] block mt-0.5 ${suggestionType === c.id ? 'text-white/70' : 'text-[#777]'}`}>{c.desc}</span>
@@ -609,6 +608,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
   const [isEditOpen, setIsEditOpen] = useState(false);
   const [isSuggestionOpen, setIsSuggestionOpen] = useState(false);
   const [showAllOrders, setShowAllOrders] = useState(false);
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false);
   const [logoutConfirm, setLogoutConfirm] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -664,7 +664,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
           if (res?.success) {
             setUnreadChatCount(res.totalUnread || 0);
           }
-        } catch (e) {}
+        } catch (e) { }
       } else {
         setUnreadChatCount(0);
       }
@@ -689,11 +689,11 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
           ) {
             chatService.getConversations({ scope: 'customer' }).then((res) => {
               if (res?.success) setUnreadChatCount(res.totalUnread || 0);
-            }).catch(() => {});
+            }).catch(() => { });
           }
-        } catch (e) {}
+        } catch (e) { }
       };
-    } catch (e) {}
+    } catch (e) { }
     return () => {
       if (eventSource) eventSource.close();
     };
@@ -736,7 +736,7 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
   };
 
   return (
-    <section className="relative pt-20 sm:pt-24 pb-24 sm:pb-28 overflow-hidden min-h-[85vh] bg-[#F6F5F0]">
+    <section className="relative pt-[72px] sm:pt-20 pb-8 sm:pb-6 overflow-hidden bg-[#F6F5F0]">
       <div className="max-w-3xl mx-auto px-3.5 sm:px-6">
 
         {activeView === 'messages' ? (
@@ -766,414 +766,402 @@ export const ProfilePage = ({ orders = [], onExploreCatalog, onNavigate }) => {
           </div>
         ) : (
           <>
-            {/* ── Sign-In Notification Banner (if guest) ── */}
-        {!isAuthenticated && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mb-4 sm:mb-5 p-3.5 sm:p-5 rounded-2xl sm:rounded-[24px] bg-[#1D1D1F] text-white shadow-xl flex flex-col sm:flex-row items-center justify-between gap-3.5 sm:gap-4"
-          >
-            <div className="flex items-center gap-3 text-center sm:text-left">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 text-white flex items-center justify-center shrink-0 font-extrabold">
-                <User className="w-4 h-4 sm:w-5 sm:h-5" />
-              </div>
-              <div>
-                <h3 className="text-xs sm:text-sm font-extrabold text-white">Have an Account or Want to Register?</h3>
-                <p className="text-[11px] sm:text-xs text-white/70 mt-0.5">
-                  Sign in to view real-time tracking, save addresses, and access exclusive member deals.
-                </p>
-              </div>
-            </div>
-
-            <button
-              onClick={() => openAuthModal()}
-              className="w-full sm:w-auto px-4 sm:px-5 py-2 sm:py-2.5 rounded-full bg-white text-[#1D1D1F] hover:bg-neutral-100 font-extrabold text-xs shadow-md active:scale-95 transition-all flex items-center justify-center gap-2 shrink-0 cursor-pointer"
+            {/* ── Profile Header Card ─────────────────────────── */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[28px] border border-black/[0.06] shadow-sm p-4.5 xs:p-6 sm:p-7 mb-4 sm:mb-5"
             >
-              <LogIn className="w-3.5 h-3.5 sm:w-4 sm:h-4 stroke-[2.5]" />
-              <span>Sign In / Register</span>
-            </button>
-          </motion.div>
-        )}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="relative shrink-0">
+                    <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center shadow-md">
+                      <span className="text-white text-lg sm:text-2xl font-extrabold tracking-wider">{initials}</span>
+                    </div>
+                  </div>
 
-        {/* ── Profile Header Card ─────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[28px] border border-black/[0.06] shadow-sm p-4.5 xs:p-6 sm:p-7 mb-4 sm:mb-5"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-center gap-3 sm:gap-4">
-              <div className="relative shrink-0">
-                <div className="w-14 h-14 sm:w-20 sm:h-20 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center shadow-md">
-                  <span className="text-white text-lg sm:text-2xl font-extrabold tracking-wider">{initials}</span>
+                  <div className="flex-1 min-w-0">
+                    <h2 className="text-base sm:text-xl font-extrabold text-[#1D1D1F] truncate">{profile.name}</h2>
+
+                    <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-1 truncate">
+                      <Mail className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{profile.email}</span>
+                    </div>
+
+                    <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-0.5">
+                      <Phone className="w-3.5 h-3.5 shrink-0" />
+                      <span className="truncate">{profile.phone}</span>
+                    </div>
+
+                    {profile.dob && (
+                      <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-0.5">
+                        <Cake className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{formatDob(profile.dob)}</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Profile Action: Edit if logged in, Sign in if guest */}
+                <div className="flex items-center gap-2 self-start sm:self-center">
+                  {isAuthenticated ? (
+                    <button
+                      onClick={() => setIsEditOpen(true)}
+                      className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-black/5 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-bold text-[#1D1D1F] transition-all shadow-xs cursor-pointer"
+                    >
+                      <Edit3 className="w-3.5 h-3.5" />
+                      <span>Edit Profile</span>
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => openAuthModal()}
+                      className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-xs font-extrabold text-white transition-all shadow-sm cursor-pointer"
+                    >
+                      <LogIn className="w-3.5 h-3.5" />
+                      <span>Sign In</span>
+                    </button>
+                  )}
                 </div>
               </div>
+            </motion.div>
 
-              <div className="flex-1 min-w-0">
-                <h2 className="text-base sm:text-xl font-extrabold text-[#1D1D1F] truncate">{profile.name}</h2>
-
-                <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-1 truncate">
-                  <Mail className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{profile.email}</span>
-                </div>
-
-                <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-0.5">
-                  <Phone className="w-3.5 h-3.5 shrink-0" />
-                  <span className="truncate">{profile.phone}</span>
-                </div>
-
-                {profile.dob && (
-                  <div className="flex items-center gap-1.5 text-xs text-[#777777] mt-0.5">
-                    <Cake className="w-3.5 h-3.5 shrink-0" />
-                    <span className="truncate">{formatDob(profile.dob)}</span>
+            {/* ── My Orders (Collapsed by default; toggle to view) ──── */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.1 }}
+              className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[28px] border border-black/[0.06] shadow-sm mb-4 sm:mb-5 overflow-hidden"
+            >
+              <button
+                type="button"
+                onClick={() => setIsOrdersOpen((prev) => !prev)}
+                aria-expanded={isOrdersOpen}
+                className={`w-full flex items-center justify-between px-4 sm:px-6 py-4 sm:py-5 text-left hover:bg-[#F5F5F7]/50 transition-colors cursor-pointer ${isOrdersOpen ? 'border-b border-black/5' : ''
+                  }`}
+              >
+                <div className="flex items-center gap-2 sm:gap-2.5">
+                  <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center shrink-0">
+                    <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#1D1D1F]" />
                   </div>
+                  <div>
+                    <h3 className="text-sm sm:text-base font-extrabold text-[#1D1D1F]">Recent Orders ({allOrdersList.length})</h3>
+                    <p className="text-[10px] sm:text-[11px] text-[#777777]">Tap any order to view details & status</p>
+                  </div>
+                </div>
+                <ChevronDown
+                  className={`w-4 h-4 text-[#777777] shrink-0 transition-transform duration-200 ${isOrdersOpen ? 'rotate-180' : ''
+                    }`}
+                  aria-hidden="true"
+                />
+              </button>
+
+              {isOrdersOpen && (
+                <>
+                  {allOrdersList.length > 3 && (
+                    <div className="px-4 sm:px-6 py-2.5 border-b border-black/5 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => setShowAllOrders(!showAllOrders)}
+                        className="flex items-center gap-1 text-xs font-bold text-[#1D1D1F] hover:underline cursor-pointer"
+                      >
+                        {showAllOrders ? 'Show Less' : 'View all'}
+                        <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAllOrders ? 'rotate-180' : ''}`} />
+                      </button>
+                    </div>
+                  )}
+
+                  <div className="divide-y divide-black/5">
+                    {displayedOrders.map((order) => {
+                      const st = STATUS_STYLES[order.status] || STATUS_STYLES.delivered;
+                      return (
+                        <div
+                          key={order.id}
+                          onClick={() => setSelectedOrder(order)}
+                          className="flex items-center gap-2.5 sm:gap-3.5 px-3.5 sm:px-6 py-3 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors group cursor-pointer"
+                        >
+                          <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F5F5F7] border border-black/5 flex items-center justify-center shrink-0">
+                            <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D1D1F]" />
+                          </div>
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
+                              <span className="text-xs sm:text-sm font-extrabold text-[#1D1D1F]">Order {order.id}</span>
+                              <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border ${st.badge}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
+                                {order.statusLabel || order.status}
+                              </span>
+                            </div>
+                            <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 flex-wrap">
+                              <span className="text-[11px] sm:text-xs text-[#777777] font-medium">{order.date}</span>
+                              <span className="text-[10px] text-[#A0A0A0]">•</span>
+                              <span className="text-[11px] sm:text-xs text-[#1D1D1F] font-medium truncate max-w-[120px] xs:max-w-[180px] sm:max-w-xs">
+                                {formatOrderItemSummary(order)}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="text-right shrink-0 flex items-center gap-1.5 sm:gap-2">
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setChatOrder(order);
+                              }}
+                              className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-[#F5F5F7] hover:bg-[#EAEAEA] text-[#1D1D1F] flex items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer"
+                              title="Chat with Seller"
+                            >
+                              <MessageSquare className="w-3.5 h-3.5 text-[#0071E3]" />
+                              <span className="hidden sm:inline">Chat</span>
+                            </button>
+                            <span className="text-xs sm:text-sm font-extrabold text-[#1D1D1F]">
+                              {formatPrice(order.amount, STORE_CONFIG.currency)}
+                            </span>
+                            <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] transition-colors" />
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {allOrdersList.length === 0 && (
+                    <div className="px-4 sm:px-6 py-10 sm:py-12 text-center">
+                      <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#F5F5F7] text-[#777777] flex items-center justify-center mx-auto mb-3">
+                        <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6 text-[#1D1D1F]" />
+                      </div>
+                      <p className="text-xs sm:text-sm font-extrabold text-[#1D1D1F] mb-1">No Orders Placed Yet</p>
+                      <p className="text-[11px] sm:text-xs text-[#777777] max-w-xs mx-auto mb-4 leading-relaxed">
+                        Your order list is currently empty. Explore our bridal necklaces, bangles, and earrings to place your first order!
+                      </p>
+                      <button
+                        onClick={onExploreCatalog}
+                        className="neu-btn-accent py-2 sm:py-2.5 px-5 sm:px-6 text-xs inline-flex items-center gap-2 cursor-pointer shadow-sm"
+                      >
+                        <ShoppingBag className="w-3.5 h-3.5 text-[#1D1D1F]" />
+                        <span>Browse Jewelry Catalog</span>
+                      </button>
+                    </div>
+                  )}
+                </>
+              )}
+            </motion.div>
+
+            {/* ── Quick Actions & Support ─────────────────────────── */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.15 }}
+              className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[28px] border border-black/[0.06] shadow-sm mb-4 sm:mb-5 overflow-hidden"
+            >
+              <div className="divide-y divide-black/5">
+                {/* WhatsApp Direct Help */}
+                <button
+                  onClick={() => {
+                    const msg = `Hi ${STORE_CONFIG.name}! I need assistance regarding my orders/account.`;
+                    window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
+                  }}
+                  className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group cursor-pointer"
+                >
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                    <HelpCircle className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-emerald-700 transition-colors block truncate">
+                      Direct WhatsApp Support
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">Chat instantly with our store support team</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
+                </button>
+
+                {/* Catalog Explore */}
+                <button
+                  onClick={onExploreCatalog}
+                  className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group border-t border-black/5 cursor-pointer"
+                >
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center shrink-0">
+                    <ShoppingBag className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:underline block truncate">
+                      Browse Product Catalog
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">Explore latest imitation jewelry, necklaces, and bangles</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
+                </button>
+
+                {/* My Saved Wishlist */}
+                <button
+                  onClick={() => onNavigate && onNavigate('wishlist', 'Wishlist')}
+                  className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group border-t border-black/5 cursor-pointer"
+                >
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
+                    <Heart className="w-4 h-4" fill="currentColor" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-rose-600 transition-colors block truncate">
+                      My Saved Wishlist
+                    </span>
+                    <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">View your favorited items and products</span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
+                </button>
+
+                {/* Nakoda Suggestions */}
+                <button
+                  onClick={() => setIsSuggestionOpen(true)}
+                  className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group border-t border-black/5 cursor-pointer"
+                >
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1D1D1F]/20 text-[#3E5C0F] flex items-center justify-center shrink-0">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                      <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-[#5F8C1D] transition-colors truncate">
+                        Nakoda Suggestions
+                      </span>
+                      <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-[#1D1D1F]/20 text-[#3E5C0F] border border-[#1D1D1F]/30 shrink-0">
+                        New
+                      </span>
+                    </div>
+                    <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">
+                      Suggest designs, request custom jewelry pieces, or give store feedback
+                    </span>
+                  </div>
+                  <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
+                </button>
+
+                {/* Admin Portal Quick Launcher (if admin) */}
+                {(user?.role === 'admin' || user?.role === 'superadmin') && (
+                  <a
+                    href="/admin"
+                    className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#1D1D1F] text-white hover:bg-black transition-colors text-left group border-t border-black/5"
+                  >
+                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center shrink-0 font-extrabold">
+                      <ShieldCheck className="w-4 h-4" />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 sm:gap-2">
+                        <span className="text-xs sm:text-sm font-extrabold text-white truncate">
+                          Open Admin Dashboard
+                        </span>
+                        <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-[#1D1D1F] text-white shrink-0">
+                          Admin
+                        </span>
+                      </div>
+                      <span className="text-[10px] sm:text-[11px] text-white/70 block truncate">
+                        Manage products, stock inventory, categories, coupons & inquiries
+                      </span>
+                    </div>
+                    <ChevronRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform shrink-0" />
+                  </a>
                 )}
               </div>
-            </div>
+            </motion.div>
 
-            {/* Profile Action: Edit if logged in, Sign in if guest */}
-            <div className="flex items-center gap-2 self-start sm:self-center">
+            {/* ── Sign Out / Sign In Action ────────────────────────── */}
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.2 }}
+            >
               {isAuthenticated ? (
-                <button
-                  onClick={() => setIsEditOpen(true)}
-                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full border border-black/5 bg-[#F5F5F7] hover:bg-[#E5E5EA] text-xs font-bold text-[#1D1D1F] transition-all shadow-xs cursor-pointer"
-                >
-                  <Edit3 className="w-3.5 h-3.5" />
-                  <span>Edit Profile</span>
-                </button>
-              ) : (
-                <button
-                  onClick={() => openAuthModal()}
-                  className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-[#1D1D1F] hover:bg-black text-xs font-extrabold text-white transition-all shadow-sm cursor-pointer"
-                >
-                  <LogIn className="w-3.5 h-3.5" />
-                  <span>Sign In</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── My Orders ─────────────────────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[28px] border border-black/[0.06] shadow-sm mb-4 sm:mb-5 overflow-hidden"
-        >
-          <div className="flex items-center justify-between px-4 sm:px-6 pt-4 sm:pt-5 pb-3 sm:pb-4 border-b border-black/5">
-            <div className="flex items-center gap-2 sm:gap-2.5">
-              <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#F5F5F7] flex items-center justify-center shrink-0">
-                <Package className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#1D1D1F]" />
-              </div>
-              <div>
-                <h3 className="text-sm sm:text-base font-extrabold text-[#1D1D1F]">Recent Orders ({allOrdersList.length})</h3>
-                <p className="text-[10px] sm:text-[11px] text-[#777777]">Tap any order to view details & status</p>
-              </div>
-            </div>
-            {allOrdersList.length > 3 && (
-              <button
-                onClick={() => setShowAllOrders(!showAllOrders)}
-                className="flex items-center gap-1 text-xs font-bold text-[#1D1D1F] hover:underline cursor-pointer"
-              >
-                {showAllOrders ? 'Show Less' : 'View all'}
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAllOrders ? 'rotate-180' : ''}`} />
-              </button>
-            )}
-          </div>
-
-          <div className="divide-y divide-black/5">
-            {displayedOrders.map((order) => {
-              const st = STATUS_STYLES[order.status] || STATUS_STYLES.delivered;
-              return (
-                <div
-                  key={order.id}
-                  onClick={() => setSelectedOrder(order)}
-                  className="flex items-center gap-2.5 sm:gap-3.5 px-3.5 sm:px-6 py-3 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors group cursor-pointer"
-                >
-                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-[#F5F5F7] border border-black/5 flex items-center justify-center shrink-0">
-                    <ShoppingBag className="w-4 h-4 sm:w-5 sm:h-5 text-[#1D1D1F]" />
-                  </div>
-
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                      <span className="text-xs sm:text-sm font-extrabold text-[#1D1D1F]">Order {order.id}</span>
-                      <span className={`inline-flex items-center gap-1 px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-bold border ${st.badge}`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${st.dot}`} />
-                        {order.statusLabel || order.status}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1.5 sm:gap-2 mt-0.5 flex-wrap">
-                      <span className="text-[11px] sm:text-xs text-[#777777] font-medium">{order.date}</span>
-                      <span className="text-[10px] text-[#A0A0A0]">•</span>
-                      <span className="text-[11px] sm:text-xs text-[#1D1D1F] font-medium truncate max-w-[120px] xs:max-w-[180px] sm:max-w-xs">
-                        {formatOrderItemSummary(order)}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="text-right shrink-0 flex items-center gap-1.5 sm:gap-2">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setChatOrder(order);
-                      }}
-                      className="p-1.5 sm:px-2.5 sm:py-1 rounded-lg bg-[#F5F5F7] hover:bg-[#EAEAEA] text-[#1D1D1F] flex items-center gap-1 text-[11px] font-bold transition-colors cursor-pointer"
-                      title="Chat with Seller"
-                    >
-                      <MessageSquare className="w-3.5 h-3.5 text-[#0071E3]" />
-                      <span className="hidden sm:inline">Chat</span>
-                    </button>
-                    <span className="text-xs sm:text-sm font-extrabold text-[#1D1D1F]">
-                      {formatPrice(order.amount, STORE_CONFIG.currency)}
-                    </span>
-                    <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] transition-colors" />
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-
-          {allOrdersList.length === 0 && (
-            <div className="px-4 sm:px-6 py-10 sm:py-12 text-center">
-              <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-[#F5F5F7] text-[#777777] flex items-center justify-center mx-auto mb-3">
-                <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6 text-[#1D1D1F]" />
-              </div>
-              <p className="text-xs sm:text-sm font-extrabold text-[#1D1D1F] mb-1">No Orders Placed Yet</p>
-              <p className="text-[11px] sm:text-xs text-[#777777] max-w-xs mx-auto mb-4 leading-relaxed">
-                Your orders list is currently empty. Explore our bridal necklaces, bangles, and earrings to place your first order!
-              </p>
-              <button
-                onClick={onExploreCatalog}
-                className="neu-btn-accent py-2 sm:py-2.5 px-5 sm:px-6 text-xs inline-flex items-center gap-2 cursor-pointer shadow-sm"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-[#1D1D1F]" />
-                <span>Browse Jewelry Catalog</span>
-              </button>
-            </div>
-          )}
-        </motion.div>
-
-        {/* ── Quick Actions & Support ─────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.15 }}
-          className="bg-white/95 backdrop-blur-md rounded-2xl sm:rounded-[28px] border border-black/[0.06] shadow-sm mb-4 sm:mb-5 overflow-hidden"
-        >
-          <div className="divide-y divide-black/5">
-            {/* WhatsApp Direct Help */}
-            <button
-              onClick={() => {
-                const msg = `Hi ${STORE_CONFIG.name}! I need assistance regarding my orders/account.`;
-                window.open(`https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`, '_blank');
-              }}
-              className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group cursor-pointer"
-            >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-                <HelpCircle className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-emerald-700 transition-colors block truncate">
-                  Direct WhatsApp Support
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">Chat instantly with our store support team</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
-            </button>
-
-            {/* Catalog Explore */}
-            <button
-              onClick={onExploreCatalog}
-              className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group border-t border-black/5 cursor-pointer"
-            >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#F5F5F7] text-[#1D1D1F] flex items-center justify-center shrink-0">
-                <ShoppingBag className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:underline block truncate">
-                  Browse Product Catalog
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">Explore latest imitation jewelry, necklaces, and bangles</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
-            </button>
-
-            {/* My Saved Wishlist */}
-            <button
-              onClick={() => onNavigate && onNavigate('wishlist', 'Wishlist')}
-              className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group border-t border-black/5 cursor-pointer"
-            >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-rose-50 text-rose-500 flex items-center justify-center shrink-0">
-                <Heart className="w-4 h-4" fill="currentColor" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-rose-600 transition-colors block truncate">
-                  My Saved Wishlist
-                </span>
-                <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">View your favorited items and products</span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
-            </button>
-
-            {/* Nakoda Suggestions */}
-            <button
-              onClick={() => setIsSuggestionOpen(true)}
-              className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 hover:bg-[#F5F5F7]/40 transition-colors text-left group border-t border-black/5 cursor-pointer"
-            >
-              <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1D1D1F]/20 text-[#3E5C0F] flex items-center justify-center shrink-0">
-                <Sparkles className="w-4 h-4" />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  <span className="text-xs sm:text-sm font-bold text-[#1D1D1F] group-hover:text-[#5F8C1D] transition-colors truncate">
-                    Nakoda Suggestions
-                  </span>
-                  <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-[#1D1D1F]/20 text-[#3E5C0F] border border-[#1D1D1F]/30 shrink-0">
-                    New
-                  </span>
-                </div>
-                <span className="text-[10px] sm:text-[11px] text-[#777777] block truncate">
-                  Suggest designs, request custom jewelry pieces, or give store feedback
-                </span>
-              </div>
-              <ChevronRight className="w-4 h-4 text-[#A0A0A0] group-hover:text-[#1D1D1F] shrink-0" />
-            </button>
-
-            {/* Admin Portal Quick Launcher (if admin) */}
-            {(user?.role === 'admin' || user?.role === 'superadmin') && (
-              <a
-                href="/admin"
-                className="w-full flex items-center gap-3 sm:gap-3.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-[#1D1D1F] text-white hover:bg-black transition-colors text-left group border-t border-black/5"
-              >
-                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#1D1D1F] text-white flex items-center justify-center shrink-0 font-extrabold">
-                  <ShieldCheck className="w-4 h-4" />
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-1.5 sm:gap-2">
-                    <span className="text-xs sm:text-sm font-extrabold text-white truncate">
-                      Open Admin Dashboard
-                    </span>
-                    <span className="px-1.5 sm:px-2 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold bg-[#1D1D1F] text-white shrink-0">
-                      Admin
-                    </span>
-                  </div>
-                  <span className="text-[10px] sm:text-[11px] text-white/70 block truncate">
-                    Manage products, stock inventory, categories, coupons & inquiries
-                  </span>
-                </div>
-                <ChevronRight className="w-4 h-4 text-white/80 group-hover:translate-x-0.5 transition-transform shrink-0" />
-              </a>
-            )}
-          </div>
-        </motion.div>
-
-        {/* ── Sign Out / Sign In Action ────────────────────────── */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-        >
-          {isAuthenticated ? (
-            !logoutConfirm ? (
-              <button
-                onClick={() => setLogoutConfirm(true)}
-                className="w-full flex items-center gap-3 px-5 sm:px-6 py-4 rounded-[24px] bg-white border border-rose-100 hover:bg-rose-50 transition-all group shadow-sm"
-              >
-                <div className="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center">
-                  <LogOut className="w-4 h-4 text-rose-500" />
-                </div>
-                <span className="flex-1 text-sm font-bold text-rose-500 text-left">Sign Out of Account</span>
-                <ChevronRight className="w-4 h-4 text-rose-300 group-hover:text-rose-400 transition-colors" />
-              </button>
-            ) : (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.97 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="w-full p-5 rounded-[24px] bg-rose-50 border border-rose-200 text-center"
-              >
-                <p className="text-sm font-bold text-rose-700 mb-3">Are you sure you want to sign out?</p>
-                <div className="flex gap-3 max-w-xs mx-auto">
+                !logoutConfirm ? (
                   <button
-                    onClick={() => setLogoutConfirm(false)}
-                    className="flex-1 py-2.5 rounded-full bg-white border border-rose-200 text-rose-500 font-bold text-xs hover:bg-rose-50 transition-colors"
+                    onClick={() => setLogoutConfirm(true)}
+                    className="w-full flex items-center gap-3 px-5 sm:px-6 py-4 rounded-[24px] bg-white border border-rose-100 hover:bg-rose-50 transition-all group shadow-sm"
                   >
-                    Cancel
+                    <div className="w-9 h-9 rounded-full bg-rose-50 flex items-center justify-center">
+                      <LogOut className="w-4 h-4 text-rose-500" />
+                    </div>
+                    <span className="flex-1 text-sm font-bold text-rose-500 text-left">Sign Out of Account</span>
+                    <ChevronRight className="w-4 h-4 text-rose-300 group-hover:text-rose-400 transition-colors" />
                   </button>
-                  <button
-                    onClick={async () => {
-                      setLogoutConfirm(false);
-                      await logout();
-                    }}
-                    className="flex-1 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-sm transition-colors"
+                ) : (
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.97 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    className="w-full p-5 rounded-[24px] bg-rose-50 border border-rose-200 text-center"
                   >
-                    Yes, Sign Out
-                  </button>
+                    <p className="text-sm font-bold text-rose-700 mb-3">Are you sure you want to sign out?</p>
+                    <div className="flex gap-3 max-w-xs mx-auto">
+                      <button
+                        onClick={() => setLogoutConfirm(false)}
+                        className="flex-1 py-2.5 rounded-full bg-white border border-rose-200 text-rose-500 font-bold text-xs hover:bg-rose-50 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        onClick={async () => {
+                          setLogoutConfirm(false);
+                          await logout();
+                        }}
+                        className="flex-1 py-2.5 rounded-full bg-rose-500 hover:bg-rose-600 text-white font-bold text-xs shadow-sm transition-colors"
+                      >
+                        Yes, Sign Out
+                      </button>
+                    </div>
+                  </motion.div>
+                )
+              ) : null}
+
+              {/* ── Privacy & Data Deletion (GDPR/Privacy Compliant) ── */}
+              {isAuthenticated && (
+                <div className="mt-3">
+                  {!deleteConfirm ? (
+                    <button
+                      onClick={() => setDeleteConfirm(true)}
+                      className="w-full flex items-center gap-3 px-5 sm:px-6 py-3.5 rounded-[22px] bg-white border border-gray-100 hover:bg-gray-50 transition-all text-left group shadow-2xs"
+                    >
+                      <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
+                        <Trash2 className="w-3.5 h-3.5 text-gray-500 group-hover:text-rose-600 transition-colors" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <span className="text-xs font-bold text-gray-600 group-hover:text-rose-600 transition-colors block">
+                          Delete Account & Personal Data
+                        </span>
+                        <span className="text-[10px] text-gray-400 block">
+                          Permanently erase your account, addresses, and personal details
+                        </span>
+                      </div>
+                      <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-rose-400 transition-colors" />
+                    </button>
+                  ) : (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.97 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="w-full p-5 rounded-[24px] bg-red-50 border border-red-200 text-center"
+                    >
+                      <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-2.5">
+                        <Trash2 className="w-5 h-5" />
+                      </div>
+                      <p className="text-sm font-extrabold text-red-800 mb-1">Permanently Delete Account?</p>
+                      <p className="text-xs text-red-600 mb-4 max-w-sm mx-auto">
+                        This action cannot be undone. All your saved profile information, addresses, and personal data will be completely erased.
+                      </p>
+                      <div className="flex gap-3 max-w-xs mx-auto">
+                        <button
+                          disabled={isDeleting}
+                          onClick={() => setDeleteConfirm(false)}
+                          className="flex-1 py-2.5 rounded-full bg-white border border-red-200 text-gray-700 font-bold text-xs hover:bg-gray-50 transition-colors"
+                        >
+                          Keep Account
+                        </button>
+                        <button
+                          disabled={isDeleting}
+                          onClick={handleDeleteAccount}
+                          className="flex-1 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-1"
+                        >
+                          {isDeleting ? 'Deleting...' : 'Yes, Delete'}
+                        </button>
+                      </div>
+                    </motion.div>
+                  )}
                 </div>
-              </motion.div>
-            )
-          ) : null}
-
-          {/* ── Privacy & Data Deletion (GDPR/Privacy Compliant) ── */}
-          {isAuthenticated && (
-            <div className="mt-3">
-              {!deleteConfirm ? (
-                <button
-                  onClick={() => setDeleteConfirm(true)}
-                  className="w-full flex items-center gap-3 px-5 sm:px-6 py-3.5 rounded-[22px] bg-white border border-gray-100 hover:bg-gray-50 transition-all text-left group shadow-2xs"
-                >
-                  <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center">
-                    <Trash2 className="w-3.5 h-3.5 text-gray-500 group-hover:text-rose-600 transition-colors" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <span className="text-xs font-bold text-gray-600 group-hover:text-rose-600 transition-colors block">
-                      Delete Account & Personal Data
-                    </span>
-                    <span className="text-[10px] text-gray-400 block">
-                      Permanently erase your account, addresses, and personal details
-                    </span>
-                  </div>
-                  <ChevronRight className="w-3.5 h-3.5 text-gray-300 group-hover:text-rose-400 transition-colors" />
-                </button>
-              ) : (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.97 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  className="w-full p-5 rounded-[24px] bg-red-50 border border-red-200 text-center"
-                >
-                  <div className="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-2.5">
-                    <Trash2 className="w-5 h-5" />
-                  </div>
-                  <p className="text-sm font-extrabold text-red-800 mb-1">Permanently Delete Account?</p>
-                  <p className="text-xs text-red-600 mb-4 max-w-sm mx-auto">
-                    This action cannot be undone. All your saved profile information, addresses, and personal data will be completely erased.
-                  </p>
-                  <div className="flex gap-3 max-w-xs mx-auto">
-                    <button
-                      disabled={isDeleting}
-                      onClick={() => setDeleteConfirm(false)}
-                      className="flex-1 py-2.5 rounded-full bg-white border border-red-200 text-gray-700 font-bold text-xs hover:bg-gray-50 transition-colors"
-                    >
-                      Keep Account
-                    </button>
-                    <button
-                      disabled={isDeleting}
-                      onClick={handleDeleteAccount}
-                      className="flex-1 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white font-bold text-xs shadow-sm transition-colors flex items-center justify-center gap-1"
-                    >
-                      {isDeleting ? 'Deleting...' : 'Yes, Delete'}
-                    </button>
-                  </div>
-                </motion.div>
               )}
-            </div>
-          )}
 
-          {/* Footer note */}
-          <p className="text-center text-[11px] text-[#A0A0A0] font-medium pt-5">
-            Nakoda Imitation v1.0.0 · Retail Store in Vapi, Gujarat
-          </p>
-        </motion.div>
+              {/* Footer note */}
+
+            </motion.div>
           </>
         )}
 

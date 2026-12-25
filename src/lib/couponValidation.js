@@ -136,7 +136,7 @@ export async function validateCoupon({ couponCode, userId = null, items = [], ca
       return {
         valid: false,
         code: 'COUPON_USAGE_LIMIT_REACHED',
-        message: 'This coupon usage limit has been reached.',
+        message: 'The usage limit for this coupon has been reached.',
       };
     }
   }
@@ -203,7 +203,7 @@ export async function validateCoupon({ couponCode, userId = null, items = [], ca
       return {
         valid: false,
         code: 'COUPON_CATEGORY_MISMATCH',
-        message: `This coupon is only valid for "${offer.category}" products. No matching items found in your cart.`,
+        message: `This coupon is only valid for "${offer.category}" products. No matching items were found in your cart.`,
       };
     }
 
@@ -219,7 +219,7 @@ export async function validateCoupon({ couponCode, userId = null, items = [], ca
     return {
       valid: false,
       code: 'MINIMUM_ORDER_NOT_MET',
-      message: `Minimum order amount of ₹${minAmount} required for this coupon (current eligible: ₹${eligibleSubtotal}).`,
+      message: `A minimum order amount of ₹${minAmount} is required for this coupon (current eligible total: ₹${eligibleSubtotal}).`,
     };
   }
 
@@ -247,6 +247,6 @@ export async function validateCoupon({ couponCode, userId = null, items = [], ca
     eligibleSubtotal,
     subtotal: totalSubtotal,
     finalSubtotal,
-    message: `Coupon "${offer.code}" applied! ${discountPercent}% discount saved ₹${discountAmount}.`,
+    message: `Coupon "${offer.code}" applied! You saved ₹${discountAmount} (${discountPercent}% off).`,
   };
 }

@@ -223,7 +223,7 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
         <div>
           <div className="flex items-center gap-3 mb-1">
             <h1 className="text-2xl sm:text-3xl font-extrabold text-[#171717] tracking-tight">
-              Products Catalog
+              Product Catalog
             </h1>
             <span
               className={`inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[11px] font-bold ${
@@ -248,7 +248,7 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
         <div className="flex items-center flex-wrap gap-2.5 w-full sm:w-auto">
           <button
               onClick={async () => {
-                if (window.confirm('Wipe and delete ALL products, categories, and offers from the active database? This will leave the catalog permanently empty until you add products.')) {
+                if (window.confirm('Delete all products, categories, and offers from the active database? Your catalog will remain empty until you add new products.')) {
                   setIsWiping(true);
                   await clearAllCatalog();
                   setIsWiping(false);
@@ -431,13 +431,13 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
                 onClick={() => bulkUpdateStockStatus(selectedProductIds, 'in_stock')}
                 className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold transition-all cursor-pointer"
               >
-                Mark In-Stock
+                Mark In Stock
               </button>
               <button
                 onClick={() => bulkUpdateStockStatus(selectedProductIds, 'out_of_stock')}
                 className="px-3 py-1 rounded-full bg-white/10 hover:bg-white/20 text-white font-bold transition-all cursor-pointer"
               >
-                Mark Out-of-Stock
+                Mark Out of Stock
               </button>
               <button
                 onClick={() => {
@@ -462,7 +462,7 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
           </div>
           <h2 className="text-xl font-extrabold text-[#171717]">Your Catalog is Empty</h2>
           <p className="text-xs sm:text-sm text-[#777777] max-w-md mx-auto leading-relaxed">
-            No products found. Use <strong>Bulk Import</strong> to upload products via Excel, or use the Download Template to get started.
+            No products found. Use <strong>Bulk Import</strong> to upload products via Excel, or click <strong>Download Template</strong> to get started.
           </p>
         </div>
       ) : (
@@ -647,7 +647,7 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
             <div className="py-16 text-center">
               <Package className="w-12 h-12 text-[#AAAAAA] mx-auto mb-3 opacity-60" />
               <h3 className="text-base font-bold text-[#171717]">No products match your filters</h3>
-              <p className="text-xs text-[#777777] mt-1">Try clearing search terms or changing the category filter</p>
+              <p className="text-xs text-[#777777] mt-1">Try clearing your search terms or changing the category filter.</p>
             </div>
           )}
         </div>
@@ -815,7 +815,7 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
                 Delete Product?
               </h3>
               <p className="text-xs text-[#777777] mb-6 leading-relaxed">
-                Are you sure you want to remove <strong className="text-[#171717]">"{productToDelete.name}"</strong>? This will immediately remove it from your live customer storefront.
+                Are you sure you want to delete <strong className="text-[#171717]">"{productToDelete.name}"</strong>? This will immediately remove it from your live customer storefront.
               </p>
 
               {deleteError && (
@@ -876,7 +876,7 @@ export const AdminProducts = ({ onPreviewStore, initialCategory = 'all', onCateg
                 Delete {selectedProductIds.length} Selected Products?
               </h3>
               <p className="text-xs text-[#777777] mb-6 leading-relaxed">
-                Are you sure you want to permanently remove <strong className="text-[#171717]">{selectedProductIds.length} products</strong> from the catalog? This action will immediately update across all customer screens.
+                Are you sure you want to permanently remove <strong className="text-[#171717]">{selectedProductIds.length} products</strong> from the catalog? This will immediately remove them from all customer screens.
               </p>
 
               {bulkDeleteError && (

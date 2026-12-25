@@ -105,7 +105,7 @@ export const AuthModal = () => {
     }
 
     if (/[^a-zA-Z\s]/.test(trimmedName)) {
-      setError('Special characters and numbers are not allowed in name.');
+      setError('Special characters and numbers are not allowed in your name.');
       return;
     }
 
@@ -177,7 +177,7 @@ export const AuthModal = () => {
             <ShoppingBag className="w-5 h-5 sm:w-6 sm:h-6" />
           </div>
           <h3 className="text-lg sm:text-xl font-extrabold text-[#1D1D1F]">
-            {authModalConfig?.title || (tab === 'login' ? 'Sign In to Nakoda' : 'Create Customer Account')}
+            {authModalConfig?.title || (tab === 'login' ? 'Sign In to Nakoda Imitation' : 'Create Account')}
           </h3>
           <p className="text-xs text-[#777777] mt-1">
             {authModalConfig?.subtitle || (tab === 'login'
@@ -306,7 +306,7 @@ export const AuthModal = () => {
                     const cleaned = raw.replace(/[^a-zA-Z\s]/g, '');
                     setSignupName(cleaned);
                     if (raw !== cleaned) {
-                      setError('Special characters and numbers are not allowed in name.');
+                      setError('Special characters and numbers are not allowed in your name.');
                     } else {
                       setError('');
                     }
@@ -337,7 +337,7 @@ export const AuthModal = () => {
 
             <div>
               <label className="block text-[11px] font-bold text-[#1D1D1F] mb-1 uppercase tracking-wider">
-                Phone Number (10 Digits)
+                Phone Number (10 Digits, Optional)
               </label>
               <div className="relative">
                 <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#777777]" />
@@ -363,7 +363,7 @@ export const AuthModal = () => {
 
             <div>
               <label className="block text-[11px] font-bold text-[#1D1D1F] mb-1 uppercase tracking-wider">
-                Password (Min 6 characters)
+                Password (Min. 6 characters) <span className="text-[#0071E3]">*</span>
               </label>
               <div className="relative">
                 <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#777777]" />
@@ -407,7 +407,7 @@ export const AuthModal = () => {
         <div className="mt-4 sm:mt-5 text-center">
           <p className="text-[10px] sm:text-[11px] text-[#777777] flex items-center justify-center gap-1">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Your personal data is encrypted & stored securely</span>
+            <span>Your personal data is encrypted and stored securely.</span>
           </p>
         </div>
       </motion.div>

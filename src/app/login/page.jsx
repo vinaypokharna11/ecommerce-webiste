@@ -84,7 +84,7 @@ export function LoginContent({ defaultTab = 'login' }) {
           }, 500);
         }
       } else {
-        setError(res.error || 'Invalid credentials. Please check your email & password.');
+        setError(res.error || 'Invalid credentials. Please check your email and password.');
       }
     } catch (err) {
       setError('Connection failed. Please try again.');
@@ -127,10 +127,10 @@ export function LoginContent({ defaultTab = 'login' }) {
           router.push(redirect);
         }, 800);
       } else {
-        setError(res.error || 'Failed to create account. Email may already be registered.');
+        setError(res.error || 'Failed to create your account. This email may already be registered.');
       }
     } catch (err) {
-      setError('Signup failed. Please try again.');
+      setError('Sign-up failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -174,7 +174,7 @@ export function LoginContent({ defaultTab = 'login' }) {
 
       {/* Footer */}
       <footer className="p-6 text-center text-xs text-[#777777]">
-        © 2026 Nakoda Imitation. All rights reserved.
+        © {new Date().getFullYear()} Nakoda Imitation. All rights reserved.
       </footer>
     </div>
   );

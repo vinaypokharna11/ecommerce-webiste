@@ -290,11 +290,11 @@ export const AdminExplore = () => {
   const handleSaveModalCard = async (e) => {
     e.preventDefault();
     if (!modalName.trim()) {
-      setModalError('Collection Name is required');
+      setModalError('Collection name is required.');
       return;
     }
     if (!modalCategoryId) {
-      setModalError('Target Category is required');
+      setModalError('Target category is required.');
       return;
     }
 

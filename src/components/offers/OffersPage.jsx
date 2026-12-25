@@ -120,7 +120,7 @@ const CouponCard = ({ offer, index, onExploreCatalog }) => {
             onClick={() => onExploreCatalog(offer.category || 'all')}
             className="w-full py-2 rounded-xl bg-transparent hover:bg-black/[0.04] text-[#0071E3] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
-            <span>Explore eligible products</span>
+            <span>Explore Eligible Products</span>
             <ChevronRight className="w-3 h-3" />
           </button>
         )}
@@ -148,7 +148,7 @@ export const OffersPage = ({ onExploreCatalog }) => {
         {/* Header */}
         <div className="text-center max-w-xl mx-auto mb-6 sm:mb-8">
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-[#1D1D1F] tracking-tight font-sans leading-tight mb-2">
-            Exclusive Deals & Offer Coupons
+            Exclusive Deals & Coupons
           </h1>
           <p className="text-xs sm:text-sm text-[#6E6E73] font-normal">
             Apply any coupon code during checkout to enjoy exclusive category discounts.
@@ -166,7 +166,7 @@ export const OffersPage = ({ onExploreCatalog }) => {
                 Up to 40% OFF Multi-Category Special
               </h2>
               <p className="text-xs sm:text-sm text-[#A1A1A6] max-w-md font-normal">
-                Save big on spinner trolleys, lifestyle bags, jewelry, authentic papads, combed cotton undergarments & electronics.
+                Save big on spinner trolleys, lifestyle bags, jewelry, authentic papads, combed cotton undergarments, and electronics.
               </p>
             </div>
 
@@ -196,7 +196,7 @@ export const OffersPage = ({ onExploreCatalog }) => {
             </div>
             <h3 className="text-lg font-bold text-[#1D1D1F]">No Active Coupons Right Now</h3>
             <p className="text-xs text-[#6E6E73] max-w-xs mx-auto">
-              All promotional deals are currently paused or concluded. Please check back soon for upcoming flash sales and festive offers!
+              All promotional deals are currently paused or have concluded. Please check back soon for upcoming flash sales and festive offers!
             </p>
             {onExploreCatalog && (
               <button

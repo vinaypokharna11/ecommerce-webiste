@@ -131,7 +131,7 @@ export const AuthProvider = ({ children }) => {
 
       return { success: false, error: data.error || 'Failed to create account' };
     } catch (err) {
-      return { success: false, error: err.message || 'Signup failed' };
+      return { success: false, error: err.message || 'Sign-up failed' };
     }
   };
 

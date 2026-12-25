@@ -54,7 +54,7 @@ export const createProductWhatsAppUrl = (product, selectedVariant = null, select
     text += `• *Selected Color:* ${selectedColor}\n`;
   }
   
-  text += `\nCould you please let me know if this is currently available in the shop? Thank you!`;
+  text += `\nCould you please let me know if this is currently in stock? Thank you!`;
   
   return buildWhatsAppUrl(text, overrideNumber);
 };
@@ -108,7 +108,7 @@ export const createInquiryWhatsAppUrl = ({
   if (requiredDate) text += `• *Required By:* ${requiredDate}\n`;
   if (customerName) text += `• *From:* ${customerName}\n`;
   if (notes) text += `\n*Details / Requirements:*\n${notes}\n`;
-  text += `\nPlease let me know pricing, availability, and lead time. Thank you!`;
+  text += `\nPlease let me know the pricing, availability, and lead time. Thank you!`;
 
   return buildWhatsAppUrl(text, overrideNumber);
 };

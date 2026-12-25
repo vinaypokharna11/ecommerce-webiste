@@ -585,7 +585,7 @@ export const AdminExcelImport = () => {
                   <AlertCircle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                   <div className="text-xs">
                     <span className="font-extrabold text-amber-900">
-                      {unmappedColumns.length} columns are unmapped:
+                      {unmappedColumns.length} {unmappedColumns.length === 1 ? 'column is' : 'columns are'} unmapped:
                     </span>{' '}
                     <span className="text-amber-800">
                       {unmappedColumns.map((c) => `"${c.name}"`).join(', ')}.
@@ -691,8 +691,8 @@ export const AdminExcelImport = () => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
                     { id: 'create', title: 'Create New Products', desc: 'Add new items only. Matching existing database IDs are skipped.' },
-                    { id: 'update', title: 'Update Existing', desc: 'Update existing products based on Product ID. Non-existent IDs skipped.' },
-                    { id: 'upsert', title: 'Create + Update', desc: 'Update items if ID exists in database, otherwise create new.' },
+                    { id: 'update', title: 'Update Existing', desc: 'Update existing products based on Product ID. Non-existent IDs are skipped.' },
+                    { id: 'upsert', title: 'Create + Update', desc: 'Update items if the ID exists in the database; otherwise, create new products.' },
                   ].map((mode) => (
                     <div
                       key={mode.id}
@@ -725,8 +725,8 @@ export const AdminExcelImport = () => {
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {[
-                    { id: 'skip', title: 'Skip Duplicates (Default)', desc: 'Do not overwrite existing items. Safe & protects catalog data.' },
-                    { id: 'update', title: 'Update Existing Products', desc: 'Overwrite existing catalog data with values from spreadsheet.' },
+                    { id: 'skip', title: 'Skip Duplicates (Default)', desc: 'Do not overwrite existing items. Safely protects catalog data.' },
+                    { id: 'update', title: 'Update Existing Products', desc: 'Overwrite existing catalog data with values from the spreadsheet.' },
                     { id: 'generate_id', title: 'Create With New IDs', desc: 'Auto-generate fresh unique IDs (prod-...) to avoid collisions.' },
                   ].map((dup) => (
                     <div
@@ -1021,7 +1021,7 @@ export const AdminExcelImport = () => {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2 text-xs font-extrabold text-rose-800">
                       <XCircle className="w-4 h-4 text-rose-600" />
-                      <span>{importReport.failed} rows failed to import</span>
+                      <span>{importReport.failed} {importReport.failed === 1 ? 'row' : 'rows'} failed to import</span>
                     </div>
                     <button
                       onClick={() => setShowFailedOnly(!showFailedOnly)}

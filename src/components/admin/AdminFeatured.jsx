@@ -114,7 +114,7 @@ export const AdminFeatured = () => {
             <div className="flex items-center justify-between mb-5">
               <div>
                 <h3 className="text-base font-extrabold text-[#171717]">
-                  Currently Active on Homepage Popular Products
+                  Currently Active in Homepage Popular Products
                 </h3>
                 <p className="text-xs text-[#777777]">
                   These {popularProducts.length} items are featured directly on the storefront landing page

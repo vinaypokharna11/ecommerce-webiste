@@ -648,7 +648,7 @@ export const AdminBulkImportModal = ({ isOpen, onClose }) => {
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div className="text-xs">
                       <span className="font-extrabold text-amber-900">
-                        {unmappedColumns.length} columns from your spreadsheet are currently unmapped:
+                        {unmappedColumns.length} {unmappedColumns.length === 1 ? 'column' : 'columns'} from your spreadsheet {unmappedColumns.length === 1 ? 'is' : 'are'} currently unmapped:
                       </span>{' '}
                       <span className="text-amber-800">
                         {unmappedColumns.map((c) => `"${c.name}"`).join(', ')}.
@@ -773,7 +773,7 @@ export const AdminBulkImportModal = ({ isOpen, onClose }) => {
                       {
                         id: 'upsert',
                         title: 'Create + Update',
-                        desc: 'Update items if ID exists in database, otherwise create new products.',
+                        desc: 'Update items if the ID exists in the database; otherwise, create new products.',
                       },
                     ].map((mode) => (
                       <div
@@ -855,7 +855,7 @@ export const AdminBulkImportModal = ({ isOpen, onClose }) => {
                   <div className="text-xs text-blue-900 space-y-1">
                     <p className="font-extrabold">MongoDB Unique Key & Data Safety Protected</p>
                     <p className="text-blue-800 text-[11px] leading-relaxed">
-                      Our database engine validates product unique keys before insertion to prevent E11000 duplicate key crashes. If an ID is omitted from your spreadsheet, high-entropy unique IDs are automatically assigned.
+                      Our system validates unique product keys before insertion to prevent duplicate key errors. If an ID is omitted from your spreadsheet, a unique ID is automatically assigned.
                     </p>
                   </div>
                 </div>
@@ -1143,7 +1143,7 @@ export const AdminBulkImportModal = ({ isOpen, onClose }) => {
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2 text-xs font-extrabold text-rose-800">
                         <XCircle className="w-4 h-4 text-rose-600" />
-                        <span>{importReport.failed} rows failed to import</span>
+                        <span>{importReport.failed} {importReport.failed === 1 ? 'row' : 'rows'} failed to import</span>
                       </div>
                       <button
                         onClick={() => setShowFailedOnly(!showFailedOnly)}

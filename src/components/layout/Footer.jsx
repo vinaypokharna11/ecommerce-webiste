@@ -27,6 +27,7 @@ export const Footer = ({ onLinkClick }) => {
     { label: 'Saved Wishlist', tabId: 'wishlist' },
     { label: 'Special Offers', tabId: 'offers' },
     { label: 'Contact Us', tabId: 'contact' },
+    { label: 'Privacy Policy', href: '/privacy-policy' },
   ];
 
   const handleItemClick = (label, tabId, cat) => {
@@ -148,11 +149,21 @@ export const Footer = ({ onLinkClick }) => {
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#86868B]">
           <p className="flex items-center gap-1.5 flex-wrap">
             <span>© {new Date().getFullYear()}</span>
-            <span className="font-medium text-[#1D1D1F]">
-              {storeConfig?.name || STORE_CONFIG?.name || 'Nakoda Imitation'}
+            <span>
+              <span className="font-medium text-[#1D1D1F]">
+                {storeConfig?.name || STORE_CONFIG?.name || 'Nakoda Imitation'}
+              </span>
+              . All rights reserved.
             </span>
-            <span>. All rights reserved.</span>
           </p>
+          <div className="flex items-center gap-4">
+            <Link href="/privacy-policy" className="hover:text-[#1D1D1F] underline underline-offset-2 transition-colors">
+              Privacy Policy
+            </Link>
+            <Link href="/contact" className="hover:text-[#1D1D1F] underline underline-offset-2 transition-colors">
+              Contact Us
+            </Link>
+          </div>
         </div>
 
       </div>

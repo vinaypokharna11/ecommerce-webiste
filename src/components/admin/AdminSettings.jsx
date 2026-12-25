@@ -203,7 +203,7 @@ export const AdminSettings = () => {
   };
 
   const handleClearAll = async () => {
-    if (window.confirm('Wipe ALL products, categories, and offers from the active database? The store will remain clean & empty across refreshes until you add items or seed demo products.')) {
+    if (window.confirm('Delete all products, categories, and offers from the active database? The store will remain empty across refreshes until you add items or restore demo products.')) {
       setSeedActionLoading(true);
       setSeedActionMessage(null);
       const res = await clearAllCatalog();
@@ -410,7 +410,7 @@ export const AdminSettings = () => {
           </div>
           <div>
             <h2 className="text-base font-extrabold text-[#171717]">Catalog Backup & Data Portability</h2>
-            <p className="text-xs text-[#777777]">Download full store backup JSON or restore past catalogs in 1 click</p>
+            <p className="text-xs text-[#777777]">Download a full store backup JSON or restore past catalogs in one click</p>
           </div>
         </div>
 
@@ -561,7 +561,7 @@ export const AdminSettings = () => {
                 </span>
               </div>
               <p className="text-xs text-[#777777] mt-0.5">
-                Updateable master seed template allows you to save custom store setups or restore defaults anytime
+                The updatable master seed template allows you to save custom store setups or restore defaults anytime.
               </p>
             </div>
           </div>
@@ -628,7 +628,7 @@ export const AdminSettings = () => {
                 <span>Clear All Active Items</span>
               </h4>
               <p className="text-[11px] text-[#777777] leading-relaxed">
-                Empties all products & categories. Database stays permanently clean and empty across refreshes.
+                Empties all products and categories. The database remains empty across refreshes.
               </p>
             </div>
             <button

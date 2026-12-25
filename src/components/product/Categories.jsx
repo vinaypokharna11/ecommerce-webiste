@@ -44,7 +44,7 @@ export const Categories = ({
         image: col.image || '/assets/images/prod_backpack.jpg',
         link: `/?tab=catalog&category=${targetId}`,
         title: col.name,
-        description: col.badge ? `${col.badge} Collection` : 'Explore curated collection',
+        description: col.badge ? `${col.badge} Collection` : 'Explore this curated collection',
         categoryId: targetId,
       };
     });

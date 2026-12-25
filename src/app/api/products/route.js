@@ -52,7 +52,7 @@ export async function POST(request) {
     const priceNum = Number(body.price);
     if (isNaN(priceNum) || priceNum <= 0) {
       return NextResponse.json(
-        { success: false, error: 'Valid product price greater than 0 is required' },
+        { success: false, error: 'A valid product price greater than 0 is required' },
         { status: 400 }
       );
     }

@@ -6,7 +6,7 @@ import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Heart, ShoppingBag, Eye, Plus, Minus, Share2 } from 'lucide-react';
 import { formatPrice } from '@/utils/formatPrice';
-import { getProductColors, getProductSizes, getProductAvailableSizes, isProductSizeAvailable } from '@/utils/productOptions';
+import { getProductColors, getProductAvailableSizes, isProductSizeAvailable } from '@/utils/productOptions';
 import { STORE_CONFIG } from '@/data/constants';
 import { useStore } from '@/context/StoreContext';
 
@@ -30,9 +30,9 @@ export const ProductCardComponent = ({
   const store = useStore();
   const [isHovered, setIsHovered] = useState(false);
   const [imageError, setImageError] = useState(false);
+  const [showLimitedHint, setShowLimitedHint] = useState(false);
   // Extract colors and sizes
   const colors = getProductColors(product);
-  const sizes = getProductSizes(product);
   const availableSizes = getProductAvailableSizes(product);
 
   const initialSize = externalSize || (availableSizes.length === 1 ? availableSizes[0] : null);
@@ -61,6 +61,14 @@ export const ProductCardComponent = ({
   const isOutOfStock =
     product.stockStatus === 'out_of_stock' ||
     (typeof product.stockCount === 'number' && product.stockCount <= 0);
+  const maxStock = typeof product.stockCount === 'number'
+    ? Math.max(0, product.stockCount)
+    : (isOutOfStock ? 0 : 99);
+  const isLimitedStock = !isOutOfStock && maxStock > 0 && maxStock < 5;
+
+  useEffect(() => {
+    setShowLimitedHint(false);
+  }, [product?.id]);
 
   const handleCardClick = (e) => {
     router.push(`/product/${encodeURIComponent(product.id)}`);
@@ -153,7 +161,10 @@ export const ProductCardComponent = ({
 
   const handleIncreaseQuantity = (e) => {
     e.stopPropagation();
-    const maxStock = typeof product.stockCount === 'number' ? Math.max(0, product.stockCount) : 99;
+    if (isLimitedStock) {
+      setShowLimitedHint(true);
+    }
+
     if (quantity >= maxStock) {
       if (onNotify) {
         onNotify('info', 'Stock Limit Reached ⚠️', `Only ${maxStock} unit${maxStock === 1 ? '' : 's'} available in stock.`);
@@ -177,6 +188,8 @@ export const ProductCardComponent = ({
 
     if (onUpdateQuantity) {
       onUpdateQuantity(product.id, quantity + 1);
+    } else if (isLimitedStock && onNotify) {
+      onNotify('info', 'Limited Stock ⚠️', `Only ${maxStock} left in stock for ${product.name}.`);
     }
   };
 
@@ -249,7 +262,7 @@ export const ProductCardComponent = ({
           {!imageError ? (
             <Image
               src={currentDisplayImage}
-              alt={product.name || 'Product Image'}
+              alt={product.name || 'Product image'}
               fill
               sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
               onError={() => setImageError(true)}
@@ -311,7 +324,7 @@ export const ProductCardComponent = ({
 
           {/* Color Swatches */}
           {colors && colors.length > 0 && (
-            <div className="flex items-center gap-1 mt-1" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center gap-1.5 mt-2 py-0.5 px-0.5" onClick={(e) => e.stopPropagation()}>
               {colors.slice(0, 5).map((col, idx) => {
                 const isSelected = selectedColor === col.name || activeColorIdx === idx;
                 return (
@@ -337,62 +350,25 @@ export const ProductCardComponent = ({
             </div>
           )}
 
-          {/* Size Pills: Only display if product has sizes AND at least one size is available */}
-          {sizes && sizes.length > 0 && availableSizes.length > 0 && (
-            <div className="flex items-center gap-1 mt-1 overflow-x-auto no-scrollbar" onClick={(e) => e.stopPropagation()}>
-              {sizes.map((size) => {
-                const isAvailable = isProductSizeAvailable(product, size);
+          {/* Size Pills: Show ONLY available sizes */}
+          {availableSizes.length > 0 && (
+            <div className="flex items-center gap-1.5 mt-2.5 overflow-x-auto no-scrollbar" onClick={(e) => e.stopPropagation()}>
+              {availableSizes.map((size) => {
                 const isSelected = selectedSize === size;
                 return (
                   <button
                     key={size}
                     type="button"
-                    disabled={!isAvailable}
                     onClick={(e) => handleSizeClick(e, size)}
-                    title={
-                      !isAvailable
-                        ? `Size ${size} is out of stock`
-                        : isSelected
-                        ? `Size ${size} (Selected)`
-                        : `Select Size ${size}`
-                    }
-                    aria-label={!isAvailable ? `Size ${size} unavailable` : `Select Size ${size}`}
-                    className={`relative overflow-hidden px-2 py-0.5 text-[10px] rounded-md font-medium transition-all ${
-                      !isAvailable
-                        ? 'bg-black/[0.03] text-[#8E8E93] border border-dashed border-black/15 cursor-not-allowed opacity-55'
-                        : isSelected
-                        ? 'bg-[#1D1D1F] text-white shadow-2xs cursor-pointer'
-                        : 'bg-[#F5F5F7] text-[#555555] hover:bg-[#E8E8ED] hover:text-[#1D1D1F] cursor-pointer'
+                    title={isSelected ? `Size ${size} (Selected)` : `Select Size ${size}`}
+                    aria-label={`Select Size ${size}`}
+                    className={`px-2 py-0.5 text-[10px] rounded-md font-medium transition-all cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#1D1D1F] text-white shadow-2xs'
+                        : 'bg-[#F5F5F7] text-[#555555] hover:bg-[#E8E8ED] hover:text-[#1D1D1F]'
                     }`}
                   >
                     <span>{size}</span>
-                    {!isAvailable && (
-                      <svg
-                        className="absolute inset-0 w-full h-full pointer-events-none text-black/50"
-                        viewBox="0 0 100 100"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                      >
-                        <line
-                          x1="0"
-                          y1="100"
-                          x2="100"
-                          y2="0"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                        <line
-                          x1="0"
-                          y1="0"
-                          x2="100"
-                          y2="100"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          vectorEffect="non-scaling-stroke"
-                        />
-                      </svg>
-                    )}
                   </button>
                 );
               })}
@@ -442,13 +418,21 @@ export const ProductCardComponent = ({
               <button
                 type="button"
                 onClick={handleIncreaseQuantity}
-                disabled={typeof product.stockCount === 'number' && quantity >= product.stockCount}
-                className="w-6 h-6 rounded-lg bg-[#1D1D1F] text-white hover:bg-black disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center shadow-2xs transition-colors cursor-pointer shrink-0"
+                className={`w-6 h-6 rounded-lg bg-[#1D1D1F] text-white flex items-center justify-center shadow-2xs transition-colors shrink-0 cursor-pointer ${
+                  quantity >= maxStock
+                    ? 'opacity-40'
+                    : 'hover:bg-black'
+                }`}
                 aria-label="Increase quantity"
               >
                 <Plus className="w-3 h-3" />
               </button>
             </div>
+          )}
+          {quantity > 0 && isLimitedStock && showLimitedHint && (
+            <p className="mt-1 text-[10px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 rounded-full px-2 py-0.5 text-center">
+              Only {maxStock} {maxStock === 1 ? 'product' : 'products'} left
+            </p>
           )}
         </div>
       </div>

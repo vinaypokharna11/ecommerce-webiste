@@ -15,7 +15,7 @@ export async function POST(request, { params }) {
   try {
     const admin = verifyAdminAuth(request);
     if (!admin) {
-      return unauthorizedResponse('Administrator / Seller authorization required');
+      return unauthorizedResponse('Administrator or seller authorization required');
     }
 
     const { id } = await params;

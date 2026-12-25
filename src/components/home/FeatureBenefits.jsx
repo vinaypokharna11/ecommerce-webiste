@@ -16,7 +16,7 @@ export const FeatureBenefits = () => {
   return (
     <section className="py-8 sm:py-14 bg-[#FBFBFD]" aria-label="Feature Benefits">
       <div className="w-full max-w-[1440px] mx-auto px-3.5 sm:px-8 lg:px-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-5 lg:gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 sm:gap-5 lg:gap-6 max-w-4xl mx-auto">
           {FEATURE_BENEFITS.map((feature, idx) => {
             const Icon = iconMap[feature.icon] || ShoppingBag;
 

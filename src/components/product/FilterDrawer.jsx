@@ -4,7 +4,7 @@ import React, { useState, useMemo, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { SlidersHorizontal, X, Check, Search, RotateCcw } from 'lucide-react';
 import { useCatalog } from '@/context/CatalogContext';
-import { CATALOG_CATEGORIES, STORE_CONFIG } from '@/data/constants';
+import { STORE_CONFIG } from '@/data/constants';
 import { formatPrice } from '@/utils/formatPrice';
 
 export const FilterDrawer = ({
@@ -24,14 +24,11 @@ export const FilterDrawer = ({
   const { products, storefrontCategories } = useCatalog();
   const [categorySearch, setCategorySearch] = useState('');
 
-  // Compute category counts dynamically based on active products, falling back to CATALOG_CATEGORIES
+  // Compute category counts dynamically based on active database products and categories
   const categoriesWithCounts = useMemo(() => {
-    const rawCategories =
-      storefrontCategories && storefrontCategories.length > 0
-        ? storefrontCategories
-        : CATALOG_CATEGORIES;
+    const rawCategories = Array.isArray(storefrontCategories) ? storefrontCategories : [];
 
-    const counts = { all: products?.length || 20 };
+    const counts = { all: products?.length || 0 };
     if (products && products.length > 0) {
       products.forEach((p) => {
         const catId = p.category?.toLowerCase();
@@ -43,7 +40,7 @@ export const FilterDrawer = ({
 
     return rawCategories.map((c) => ({
       ...c,
-      count: c.id === 'all' ? (products?.length || 20) : (counts[c.id.toLowerCase()] ?? c.count ?? 0),
+      count: c.id === 'all' ? (products?.length || 0) : (counts[c.id.toLowerCase()] ?? c.count ?? 0),
     }));
   }, [products, storefrontCategories]);
 

@@ -63,7 +63,7 @@ export default function NotFound() {
 
       {/* Footer Note */}
       <footer className="py-6 text-center text-xs text-[#86868B] border-t border-black/[0.04]">
-        © 2026 Nakoda Imitation. All rights reserved.
+        © {new Date().getFullYear()} Nakoda Imitation. All rights reserved.
       </footer>
     </div>
   );

@@ -42,7 +42,7 @@ export async function apiRequest(endpoint, options = {}) {
   try {
     data = await res.json();
   } catch (err) {
-    data = { success: false, error: 'Invalid response from server' };
+    data = { success: false, error: 'Invalid response from the server' };
   }
 
   if (!res.ok) {

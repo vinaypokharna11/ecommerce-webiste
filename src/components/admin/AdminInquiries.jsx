@@ -429,7 +429,7 @@ export const AdminInquiries = () => {
                         )}
                         {item.quantity && (
                           <span className="font-bold text-[#709E1E]">
-                            📦 Qty: {item.quantity} units
+                            📦 Qty: {item.quantity} {Number(item.quantity) === 1 ? 'unit' : 'units'}
                           </span>
                         )}
                         {item.targetBudget && (
@@ -588,7 +588,7 @@ export const AdminInquiries = () => {
                 <div className="p-4 rounded-2xl bg-[#EEEEEC] border border-black/5 mb-6 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                   <div>
                     <span className="text-[#777777] block">Requested Quantity:</span>
-                    <span className="font-extrabold text-[#709E1E] text-sm">{selectedTicket.quantity} units</span>
+                    <span className="font-extrabold text-[#709E1E] text-sm">{selectedTicket.quantity} {Number(selectedTicket.quantity) === 1 ? 'unit' : 'units'}</span>
                   </div>
                   <div>
                     <span className="text-[#777777] block">Target Budget:</span>
@@ -598,6 +598,32 @@ export const AdminInquiries = () => {
                     <span className="text-[#777777] block">Required Date:</span>
                     <span className="font-bold text-[#171717]">{selectedTicket.requiredDate || 'Standard'}</span>
                   </div>
+                </div>
+              )}
+
+              {/* DPDP Consent Audit Metadata (if recorded) */}
+              {selectedTicket.consent && selectedTicket.consent.status && (
+                <div className="p-4 rounded-2xl bg-[#F0F7FF] border border-[#0071E3]/20 mb-6 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="font-bold text-[#0071E3] uppercase tracking-wider text-[11px]">
+                      DPDP Consent Recorded
+                    </span>
+                    <span className="font-mono text-[11px] text-[#555555]">
+                      Policy {selectedTicket.consent.privacyPolicyVersion} · Text {selectedTicket.consent.consentTextVersion}
+                    </span>
+                  </div>
+                  <p className="text-[#171717]">
+                    <strong>Consented At:</strong>{' '}
+                    {selectedTicket.consent.consentTimestamp
+                      ? new Date(selectedTicket.consent.consentTimestamp).toLocaleString()
+                      : 'Recorded'}
+                    {' · '}
+                    <strong>Marketing Opt-in:</strong>{' '}
+                    {selectedTicket.consent.marketingConsent ? 'Yes' : 'No'}
+                  </p>
+                  <p className="text-[#555555]">
+                    <strong>Purpose:</strong> {selectedTicket.consent.purpose}
+                  </p>
                 </div>
               )}
 

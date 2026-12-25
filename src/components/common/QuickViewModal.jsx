@@ -23,7 +23,6 @@ import { useStore } from '@/context/StoreContext';
 import { createProductWhatsAppUrl } from '@/utils/whatsapp';
 import { formatPrice } from '@/utils/formatPrice';
 import { 
-  getAllProductSizes, 
   getProductAvailableSizes, 
   isProductSizeAvailable,
   getProductColors,
@@ -49,6 +48,7 @@ export const QuickViewModal = ({
   const [showColorWarning, setShowColorWarning] = useState(false);
   const [localQty, setLocalQty] = useState(cartQuantity || 0);
   const [isAdded, setIsAdded] = useState(false);
+  const [showLimitedHint, setShowLimitedHint] = useState(false);
   const [liveReviewStats, setLiveReviewStats] = useState(null);
   const [activeImage, setActiveImage] = useState(null);
 
@@ -69,6 +69,7 @@ export const QuickViewModal = ({
         : (product.stockStatus === 'out_of_stock' ? 0 : 99);
       setLocalQty(Math.min(maxS, cartQuantity || 0));
       setIsAdded(false);
+      setShowLimitedHint(false);
       setShowSizeWarning(false);
       setShowColorWarning(false);
       setLiveReviewStats(null);
@@ -261,7 +262,6 @@ export const QuickViewModal = ({
   const isOutOfStock = product.stockStatus === 'out_of_stock' || (typeof product.stockCount === 'number' && product.stockCount <= 0);
   const displayQty = isOutOfStock ? 0 : Math.min(maxStock, localQty > 0 ? localQty : 1);
   const totalPrice = (product.price || 0) * displayQty;
-  const allSizes = getAllProductSizes(product);
   const availableSizes = getProductAvailableSizes(product);
   const productColors = getProductColors(product);
   const whatsappUrl = createProductWhatsAppUrl(
@@ -465,11 +465,7 @@ export const QuickViewModal = ({
                           </div>
                         );
                       }
-                      return (
-                        <div className="flex items-center gap-1.5 text-xs text-[#86868B]">
-                          <span>No reviews yet</span>
-                        </div>
-                      );
+                      return null;
                     })()}
 
                     {/* Price Display */}
@@ -496,8 +492,8 @@ export const QuickViewModal = ({
                     </p>
                   </div>
 
-                  {/* Sizing Selection (Clothing & Footwear Only) */}
-                  {allSizes.length > 0 && availableSizes.length > 0 && (
+                  {/* Sizing Selection (Show ONLY available sizes) */}
+                  {availableSizes.length > 0 && (
                     <div className="space-y-1.5 sm:space-y-2 pt-2 border-t border-black/[0.06]">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-sans font-semibold text-[#1D1D1F]">
@@ -535,58 +531,25 @@ export const QuickViewModal = ({
                           showSizeWarning ? 'bg-rose-50 ring-2 ring-rose-500/80' : ''
                         }`}
                       >
-                        {allSizes.map((sz) => {
-                          const isAvailable = isProductSizeAvailable(product, sz);
+                        {availableSizes.map((sz) => {
                           const isSelected = selectedSize === sz;
 
                           return (
                             <button
                               key={sz}
                               type="button"
-                              disabled={!isAvailable}
                               onClick={() => {
-                                if (isAvailable) {
-                                  setSelectedSize(sz);
-                                  setShowSizeWarning(false);
-                                }
+                                setSelectedSize(sz);
+                                setShowSizeWarning(false);
                               }}
-                              title={isAvailable ? `Select Size ${sz}` : `Size ${sz} is out of stock`}
-                              className={`relative overflow-hidden px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-sans font-medium transition-all ${
-                                !isAvailable
-                                  ? 'bg-black/[0.03] text-[#86868B] border border-dashed border-black/15 cursor-not-allowed opacity-60'
-                                  : isSelected
-                                  ? 'bg-[#1D1D1F] text-white shadow-xs scale-105 cursor-pointer'
-                                  : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED] border border-black/[0.05] cursor-pointer'
+                              title={`Select Size ${sz}`}
+                              className={`px-3 sm:px-3.5 py-1 sm:py-1.5 rounded-full text-xs font-sans font-medium transition-all cursor-pointer ${
+                                isSelected
+                                  ? 'bg-[#1D1D1F] text-white shadow-xs scale-105'
+                                  : 'bg-[#F5F5F7] text-[#1D1D1F] hover:bg-[#E8E8ED] border border-black/[0.05]'
                               }`}
                             >
                               <span>{sz}</span>
-                              {!isAvailable && (
-                                <svg
-                                  className="absolute inset-0 w-full h-full pointer-events-none text-black/40"
-                                  viewBox="0 0 100 100"
-                                  preserveAspectRatio="none"
-                                  aria-hidden="true"
-                                >
-                                  <line
-                                    x1="0"
-                                    y1="100"
-                                    x2="100"
-                                    y2="0"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    vectorEffect="non-scaling-stroke"
-                                  />
-                                  <line
-                                    x1="0"
-                                    y1="0"
-                                    x2="100"
-                                    y2="100"
-                                    stroke="currentColor"
-                                    strokeWidth="1.5"
-                                    vectorEffect="non-scaling-stroke"
-                                  />
-                                </svg>
-                              )}
                             </button>
                           );
                         })}
@@ -689,9 +652,11 @@ export const QuickViewModal = ({
                         </span>
                         <button
                           onClick={() => {
+                            const isLimited = maxStock > 0 && maxStock < 5;
+                            if (isLimited) setShowLimitedHint(true);
                             if (localQty >= maxStock) {
                               if (onNotify) {
-                                onNotify('info', 'Stock Limit Reached ⚠️', `Only ${maxStock} unit${maxStock === 1 ? '' : 's'} available in stock.`);
+                                onNotify('info', 'Stock Limit Reached ⚠️', `Only ${maxStock} ${maxStock === 1 ? 'product' : 'products'} available in stock.`);
                               }
                               return;
                             }
@@ -699,20 +664,28 @@ export const QuickViewModal = ({
                             setLocalQty(next);
                             if (cartQuantity > 0 && onUpdateQuantity) {
                               onUpdateQuantity(product.id, next);
+                            } else if (isLimited && onNotify) {
+                              onNotify('info', 'Limited Stock ⚠️', `Only ${maxStock} ${maxStock === 1 ? 'product' : 'products'} left in stock.`);
                             }
                           }}
-                          disabled={localQty >= maxStock || isOutOfStock}
-                          className="w-7 h-7 rounded-full bg-white text-[#1D1D1F] disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center shadow-xs transition-colors hover:bg-black/5 cursor-pointer"
+                          disabled={isOutOfStock}
+                          className={`w-7 h-7 rounded-full bg-white text-[#1D1D1F] flex items-center justify-center shadow-xs transition-colors ${
+                            isOutOfStock
+                              ? 'opacity-30 cursor-not-allowed'
+                              : localQty >= maxStock
+                              ? 'opacity-45 cursor-pointer'
+                              : 'hover:bg-black/5 cursor-pointer'
+                          }`}
                           aria-label="Increase quantity"
                         >
                           <Plus className="w-3.5 h-3.5" />
                         </button>
                       </div>
 
-                      {/* Stock availability indicator */}
-                      {maxStock > 0 && maxStock <= 5 && (
-                        <span className="text-[11px] font-bold text-amber-600 bg-amber-50 border border-amber-200/60 px-2.5 py-0.5 rounded-full">
-                          Only {maxStock} left in stock
+                      {/* Stock availability indicator (when < 5) */}
+                      {maxStock > 0 && maxStock < 5 && (showLimitedHint || localQty >= maxStock || product.stockStatus === 'low_stock') && (
+                        <span className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200/70 px-2.5 py-0.5 rounded-full">
+                          Only {maxStock} {maxStock === 1 ? 'product' : 'products'} left in stock
                         </span>
                       )}
                       {isOutOfStock && (
@@ -745,8 +718,8 @@ export const QuickViewModal = ({
                       <ShoppingBag className="w-4 h-4 mr-2" />
                       <span>
                         {isAdded
-                          ? 'Added to Bag ✓'
-                          : `Add to Bag · ${formatPrice(totalPrice, STORE_CONFIG.currency)}`}
+                          ? 'Added to Cart ✓'
+                          : `Add to Cart · ${formatPrice(totalPrice, STORE_CONFIG.currency)}`}
                       </span>
                     </button>
                   </div>

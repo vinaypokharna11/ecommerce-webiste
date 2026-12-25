@@ -18,7 +18,7 @@ export async function POST(request) {
     if (result.success) {
       return NextResponse.json({
         success: true,
-        message: `Test email successfully dispatched to ${target}!`,
+        message: `Test email dispatched to ${target}.`,
         isMock: result.isMock,
       });
     } else {

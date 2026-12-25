@@ -22,10 +22,10 @@ const dmSans = DM_Sans({
 
 export const metadata = {
   title: {
-    default: 'Nakoda Store — Premium Shopping & Lifestyle',
-    template: '%s | Nakoda Store',
+    default: 'Nakoda Imitation — Premium Shopping & Lifestyle',
+    template: '%s | Nakoda Imitation',
   },
-  description: 'Shop premium bags, jewelry, trolleys, gourmet papad, apparel, undergarments, electronics and more with fast Pan-India delivery and WhatsApp ordering.',
+  description: 'Shop premium bags, jewelry, trolleys, gourmet papad, apparel, undergarments, electronics, and more with fast pan-India delivery and WhatsApp ordering.',
   keywords: ['online store', 'ecommerce', 'bags', 'jewelry', 'trolley bags', 'papad', 'undergarments', 'fashion', 'electronics', 'Vapi shopping', 'Gujarat shopping'],
   authors: [{ name: 'Nakoda Imitation' }],
   creator: 'Nakoda Imitation',

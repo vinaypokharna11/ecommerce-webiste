@@ -215,7 +215,7 @@ export const Navbar = ({
             onMouseEnter={() => handlePrefetch('home')}
             className={`flex items-center gap-2 sm:gap-2.5 group text-left cursor-pointer focus:outline-none min-w-0 shrink transition-opacity duration-300 ${isLogoHidden ? 'opacity-0' : 'opacity-100'
               }`}
-            aria-label="Go to Nakoda Store Home"
+            aria-label="Go to Nakoda Imitation Home"
           >
             <div className="w-8 h-8 xs:w-9 xs:h-9 sm:w-11 sm:h-11 rounded-lg sm:rounded-xl bg-[#1D1D1F] text-white flex items-center justify-center font-bold text-sm xs:text-lg sm:text-lg tracking-wider shadow-sm group-hover:scale-105 transition-transform shrink-0">
               N
@@ -298,7 +298,7 @@ export const Navbar = ({
               )}
             </button>
 
-            {/* Shopping Bag Button with Pill */}
+            {/* Shopping Cart Button with Pill */}
             <button
               onClick={() => handleLinkClick('cart', 'Cart')}
               onMouseEnter={() => handlePrefetch('cart')}

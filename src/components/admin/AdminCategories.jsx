@@ -44,7 +44,7 @@ const iconMap = {
 };
 
 export const AdminCategories = ({ onNavigateToProducts }) => {
-  const { categories, products, addCategory, updateCategory, deleteCategory } = useCatalog();
+  const { categories, products, isCatalogLoading, addCategory, updateCategory, deleteCategory } = useCatalog();
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingCategory, setEditingCategory] = useState(null);
@@ -154,6 +154,22 @@ export const AdminCategories = ({ onNavigateToProducts }) => {
       </div>
 
       {/* ── Category Cards Grid ── */}
+      {isCatalogLoading && categories.length === 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {[1, 2, 3].map((n) => (
+            <div key={n} className="h-44 rounded-3xl bg-white border border-[#EBEBEB] p-6 animate-pulse">
+              <div className="w-10 h-10 rounded-xl bg-black/5 mb-4" />
+              <div className="h-4 w-32 rounded bg-black/5 mb-2" />
+              <div className="h-3 w-48 rounded bg-black/5" />
+            </div>
+          ))}
+        </div>
+      ) : categories.length === 0 ? (
+        <div className="rounded-3xl bg-white border border-[#EBEBEB] p-10 text-center">
+          <p className="text-sm font-bold text-[#171717]">No categories in database yet</p>
+          <p className="text-xs text-[#777777] mt-1">Click &ldquo;Add New Category&rdquo; to create your first category.</p>
+        </div>
+      ) : (
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
         {categories.map((category) => {
           const Icon = iconMap[category.icon] || Sparkles;
@@ -232,6 +248,7 @@ export const AdminCategories = ({ onNavigateToProducts }) => {
           );
         })}
       </div>
+      )}
 
       {/* ── Add / Edit Category Modal ── */}
       <AnimatePresence>
@@ -423,7 +440,7 @@ export const AdminCategories = ({ onNavigateToProducts }) => {
                 Delete Category?
               </h3>
               <p className="text-xs text-[#777777] max-w-xs mx-auto mb-6">
-                Are you sure you want to delete <strong className="text-[#171717]">"{categoryToDelete.name}"</strong>? Products under this category won't be deleted, but may need to be reassigned.
+                Are you sure you want to delete <strong className="text-[#171717]">"{categoryToDelete.name}"</strong>? Products under this category won't be deleted but may need to be reassigned.
               </p>
               <div className="flex items-center justify-center gap-3">
                 <button

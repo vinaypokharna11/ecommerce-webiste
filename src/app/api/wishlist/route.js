@@ -46,7 +46,7 @@ export async function POST(request) {
 
     if (!productId || typeof productId !== 'string') {
       return NextResponse.json(
-        { success: false, error: 'A valid productId is required' },
+        { success: false, error: 'A valid product ID is required' },
         { status: 400 }
       );
     }

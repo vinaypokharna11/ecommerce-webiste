@@ -366,7 +366,7 @@ export const ImageCropperModal = ({ isOpen, imageSrc, onClose, onApply }) => {
                   </span>
                 </h3>
                 <p className="text-[11px] text-white/50">
-                  Crop, rotate, and enhance your product image before publishing to catalog
+                  Crop, rotate, and enhance your product image before publishing to the catalog
                 </p>
               </div>
             </div>
@@ -667,7 +667,7 @@ export const ImageCropperModal = ({ isOpen, imageSrc, onClose, onApply }) => {
                       }`}
                     >
                       <FlipHorizontal className="w-4 h-4 text-[#9FD842]" />
-                      <span>Flip Horiz</span>
+                      <span>Flip Horizontal</span>
                     </button>
 
                     <button
@@ -678,7 +678,7 @@ export const ImageCropperModal = ({ isOpen, imageSrc, onClose, onApply }) => {
                       }`}
                     >
                       <FlipVertical className="w-4 h-4 text-[#9FD842]" />
-                      <span>Flip Vert</span>
+                      <span>Flip Vertical</span>
                     </button>
                   </div>
 

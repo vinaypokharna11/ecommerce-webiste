@@ -61,7 +61,7 @@ export default function AdminLoginPage() {
   const handleLogin = async (e) => {
     e.preventDefault();
     if (!email || !password) {
-      setError('Please provide both admin email and password.');
+      setError('Please provide both your admin email and password.');
       return;
     }
 
@@ -141,7 +141,7 @@ export default function AdminLoginPage() {
               Admin Login
             </h1>
             <p className="text-xs text-[#777777] mt-1">
-              Sign in to manage jewelry catalog, customer orders, and inquiries
+              Sign in to manage the jewelry catalog, customer orders, and inquiries
             </p>
           </div>
 
@@ -224,7 +224,7 @@ export default function AdminLoginPage() {
 
       {/* Footer */}
       <footer className="p-6 text-center text-xs text-[#777777]">
-        © 2026 Nakoda Imitation. Secured Administrator Management Interface.
+        © {new Date().getFullYear()} Nakoda Imitation. Secure Administrator Management Portal.
       </footer>
     </div>
   );

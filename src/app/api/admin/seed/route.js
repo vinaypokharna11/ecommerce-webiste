@@ -45,7 +45,7 @@ export async function POST(request) {
       const result = await restoreSeedCatalog(body.customSeed || null);
       return NextResponse.json({
         success: true,
-        message: 'Master seed catalog restored successfully into active database.',
+        message: 'Master seed catalog restored successfully into the active database.',
         count: result.count,
       });
     }
@@ -54,7 +54,7 @@ export async function POST(request) {
       const templateData = body.template || {};
       if (!templateData.products && !templateData.categories && !templateData.offers) {
         return NextResponse.json(
-          { success: false, error: 'Valid seed template payload (products, categories, or offers) is required.' },
+          { success: false, error: 'A valid seed template payload (products, categories, or offers) is required.' },
           { status: 400 }
         );
       }
@@ -71,13 +71,13 @@ export async function POST(request) {
       const result = await clearCatalog();
       return NextResponse.json({
         success: true,
-        message: 'Catalog cleared successfully. Database will remain empty across refreshes.',
+        message: 'Catalog cleared successfully. The database will remain empty across refreshes.',
         count: result.count,
       });
     }
 
     return NextResponse.json(
-      { success: false, error: `Invalid action "${action}". Allowed actions: restore_defaults, update_seed, clear_catalog` },
+      { success: false, error: `Invalid action "${action}". Allowed actions: restore_defaults, update_seed, clear_catalog.` },
       { status: 400 }
     );
   } catch (error) {

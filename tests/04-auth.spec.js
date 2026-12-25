@@ -84,7 +84,7 @@ test.describe('Authentication — Login & Signup', () => {
 
   test('signup tab switches form to signup mode', async ({ page }) => {
     await page.waitForTimeout(600);
-    const signupTab = page.locator('button', { hasText: 'New? Sign Up' }).first();
+    const signupTab = page.locator('button', { hasText: 'Create Account' }).first();
     await signupTab.click();
     // Name field should now appear
     const nameInput = page.getByPlaceholder(/Ramesh Kumar|name/i).first();
@@ -94,7 +94,7 @@ test.describe('Authentication — Login & Signup', () => {
   test('signup with short password shows error', async ({ page }) => {
     await page.waitForTimeout(600);
     // Switch to signup tab
-    const signupTab = page.locator('button', { hasText: 'New? Sign Up' }).first();
+    const signupTab = page.locator('button', { hasText: 'Create Account' }).first();
     await signupTab.click();
 
     // Fill form with short password

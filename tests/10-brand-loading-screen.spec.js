@@ -44,7 +44,7 @@ test.describe('Brand Loading Screen & Navbar Morph Animation', () => {
     await page.waitForSelector('#navbar-brand-logo:not(.opacity-0)', { timeout: 8000 });
 
     // Locate both action buttons in Hero
-    const exploreBtn = page.locator('button:has-text("Explore All Catalog")').first();
+    const exploreBtn = page.locator('button:has-text("Explore Full Catalog")').first();
     const dealsBtn = page.getByRole('button', { name: /Exclusive Deals/i }).first();
 
     await expect(exploreBtn).toBeVisible();

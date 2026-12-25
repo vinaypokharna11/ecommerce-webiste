@@ -46,12 +46,12 @@ export function AuthCard({
           <span className="text-[#9FD842] text-xl font-black tracking-tight">N</span>
         </div>
         <h1 className="text-2xl font-extrabold text-[#171717] tracking-tight">
-          {activeTab === 'login' ? 'Welcome Back' : 'Create an Account'}
+          {activeTab === 'login' ? 'Welcome Back' : 'Create Account'}
         </h1>
         <p className="text-xs text-[#777777] mt-1">
           {activeTab === 'login'
             ? 'Sign in to access your orders, saved items, and account details'
-            : 'Sign up for the first time to track orders & access exclusive prices'}
+            : 'Sign up to track orders and access exclusive prices'}
         </p>
       </div>
 

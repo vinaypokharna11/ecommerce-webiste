@@ -199,7 +199,7 @@ export const AdminReviews = () => {
           </div>
           <div className="flex items-baseline gap-1.5">
             <span className="text-2xl font-black text-emerald-600">{verifiedPercent}%</span>
-            <span className="text-xs text-[#777777]">({verifiedCount} orders)</span>
+            <span className="text-xs text-[#777777]">({verifiedCount} {verifiedCount === 1 ? 'order' : 'orders'})</span>
           </div>
           <span className="text-[11px] text-[#777777]">Cross-checked with order history</span>
         </div>
@@ -488,7 +488,7 @@ export const AdminReviews = () => {
                   Delete Review?
                 </h3>
                 <p className="text-xs text-[#777777] mt-1">
-                  Are you sure you want to permanently delete this customer review? The product average rating will be recalculated.
+                  Are you sure you want to permanently delete this customer review? The product&rsquo;s average rating will be recalculated.
                 </p>
               </div>
 

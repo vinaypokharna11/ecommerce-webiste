@@ -24,7 +24,7 @@ export function Hero17({
   headline = "Everything you need.",
   subheadline = "Curated with premium care.",
   body = "From lightweight spinner trolleys and handcrafted imitation jewelry to authentic sun-dried papads, organic undergarments, and top electronics.",
-  primaryCta = { label: "Explore All Catalog", onClick: () => {} },
+  primaryCta = { label: "Explore Full Catalog", onClick: () => {} },
   secondaryCta = { label: "Today's Exclusive Deals", onClick: () => {} },
   products = [],
   className = "",

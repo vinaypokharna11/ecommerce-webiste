@@ -19,7 +19,7 @@ export default function GlobalErrorPage({ error, reset }) {
             N
           </div>
           <span className="font-extrabold text-sm sm:text-base tracking-tight text-[#1D1D1F]">
-            Nakoda Store
+            Nakoda Imitation
           </span>
         </Link>
         <Link
@@ -42,7 +42,7 @@ export default function GlobalErrorPage({ error, reset }) {
             Something went wrong
           </h1>
           <p className="text-xs sm:text-sm text-[#86868B] max-w-sm mx-auto mb-8 leading-relaxed">
-            An unexpected error occurred while loading this page. Please try refreshing or return to the storefront.
+            An unexpected error occurred while loading this page. Please try refreshing or returning to the storefront.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -67,7 +67,7 @@ export default function GlobalErrorPage({ error, reset }) {
 
       {/* Simple footer */}
       <footer className="w-full py-6 text-center text-xs text-[#86868B] border-t border-black/[0.05]">
-        © {new Date().getFullYear()} Nakoda Store. All rights reserved.
+        © {new Date().getFullYear()} Nakoda Imitation. All rights reserved.
       </footer>
     </div>
   );

@@ -30,7 +30,7 @@ export const ExploreCardList = ({
             Collection Cards ({collections.length})
           </h2>
           <p className="text-xs text-[#777777]">
-            Drag/reorder cards, assign target categories, edit images, and add promotional badges.
+            Reorder cards, assign target categories, edit images, and add promotional badges.
           </p>
         </div>
 

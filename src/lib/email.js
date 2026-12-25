@@ -155,7 +155,7 @@ export async function sendOrderConfirmationEmail(order, storeConfig = {}) {
 
           <p style="font-size: 13px; color: #8E8EA0; margin-bottom: 4px;"><strong>Shipping Address:</strong></p>
           <p style="font-size: 13px; color: #15152A; background: #F8F7FF; padding: 12px; border-radius: 12px; margin-top: 0;">
-            ${escapeHtml(order.deliveryAddress || 'Store Pickup / Address not provided')}
+            ${escapeHtml(order.deliveryAddress || 'Store Pickup / Address Not Provided')}
           </p>
 
           <div style="text-align: center; margin-top: 28px;">
@@ -174,7 +174,7 @@ export async function sendOrderConfirmationEmail(order, storeConfig = {}) {
     to: order.customerEmail || process.env.ADMIN_NOTIFICATION_EMAIL || 'customer@example.com',
     subject: `Order Confirmation — ${order.id} | ${storeConfig.name || 'Nakoda Imitation'}`,
     html,
-    text: `Your order ${order.id} of total ${currency}${order.amount} has been confirmed.`,
+    text: `Your order ${order.id} totaling ${currency}${order.amount} has been confirmed.`,
   });
 }
 
@@ -236,7 +236,7 @@ export async function sendOrderRejectionEmail(order, reason = '', storeConfig = 
     to: order.customerEmail || process.env.ADMIN_NOTIFICATION_EMAIL || 'customer@example.com',
     subject: `Important Update Regarding Order ${order.id} | ${storeConfig.name || 'Nakoda Imitation'}`,
     html,
-    text: `Your order ${order.id} could not be accepted. Reason: ${reason || 'Item unavailable'}. If you need assistance, please contact us.`,
+    text: `Your order ${order.id} could not be accepted. Reason: ${(reason || 'Item(s) currently out of stock or unavailable for fulfillment').replace(/\.$/, '')}. If you need assistance, please contact us.`,
   });
 }
 
@@ -252,14 +252,14 @@ export async function sendAdminNewOrderNotification(order, storeConfig = {}) {
       <p style="font-size: 14px; color: #171717;">A customer has placed an order on <strong>${storeName}</strong>.</p>
       
       <div style="background: white; padding: 16px; border-radius: 14px; border: 1px solid #E3DFD5; margin: 16px 0;">
-        <p style="margin: 4px 0;"><strong>Customer:</strong> ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone || 'No Phone')})</p>
+        <p style="margin: 4px 0;"><strong>Customer:</strong> ${escapeHtml(order.customerName)} (${escapeHtml(order.customerPhone || 'No phone')})</p>
         <p style="margin: 4px 0;"><strong>Email:</strong> ${escapeHtml(order.customerEmail || 'N/A')}</p>
         <p style="margin: 4px 0;"><strong>Address:</strong> ${escapeHtml(order.deliveryAddress || 'N/A')}</p>
         <p style="margin: 4px 0;"><strong>Total Value:</strong> ${currency}${Number(order.amount || 0).toLocaleString()}</p>
         <p style="margin: 4px 0;"><strong>Payment:</strong> ${escapeHtml(order.payMethod || 'COD')}</p>
       </div>
 
-      <p style="font-size: 12px; color: #777777;">Log into your Admin Dashboard to manage and fulfill this order.</p>
+      <p style="font-size: 12px; color: #777777;">Log in to your Admin Dashboard to manage and fulfill this order.</p>
     </div>
   `;
 
@@ -311,7 +311,7 @@ export async function sendContactConfirmationEmail(ticket, storeConfig = {}) {
           <div style="text-align: center;">
             <p style="font-size: 13px; color: #8E8EA0; margin-bottom: 8px;">Need immediate real-time assistance?</p>
             <a href="https://wa.me/${whatsapp}?text=Hi%20${encodeURIComponent(storeConfig.name || 'Nakoda Imitation')}!%20I%20have%20an%20inquiry%20regarding%20ticket%20${ticket.id}" class="btn">
-              💬 Chat with us on WhatsApp
+              💬 Chat with Us on WhatsApp
             </a>
           </div>
         </div>
@@ -324,7 +324,7 @@ export async function sendContactConfirmationEmail(ticket, storeConfig = {}) {
     to: ticket.email,
     subject: `Support Ticket Received — ${ticket.id} | ${storeConfig.name || 'Nakoda Imitation'}`,
     html,
-    text: `Hi ${ticket.name}, thank you for contacting ${storeConfig.name || 'Nakoda Imitation'}. Your reference ticket is ${ticket.id}. We will reply shortly.`,
+    text: `Hi ${ticket.name}, thank you for contacting ${storeConfig.name || 'Nakoda Imitation'}. Your ticket reference is ${ticket.id}. We will reply shortly.`,
   });
 }
 
@@ -347,7 +347,7 @@ export async function sendAdminContactNotification(ticket, storeConfig = {}) {
         <p style="margin: 8px 0 0; color: #4B5563;"><strong>Message:</strong><br/>${escapeHtml(ticket.message)}</p>
       </div>
 
-      <p style="font-size: 12px; color: #777777;">You can view and reply to this message directly in your Admin Portal.</p>
+      <p style="font-size: 12px; color: #777777;">You can view and reply to this message directly in your Admin Dashboard.</p>
     </div>
   `;
 
@@ -386,7 +386,7 @@ export async function sendInquiryConfirmationEmail(inquiry, storeConfig = {}) {
         <div class="content">
           <p style="font-size: 15px; color: #626276; margin-top: 0;">Hi <strong>${escapeHtml(inquiry.customerName || 'Valued Customer')}</strong>,</p>
           <p style="font-size: 14px; color: #626276; line-height: 1.6;">
-            Thank you for your interest in <strong>${storeName}</strong>! We've received your request for <strong>${escapeHtml(inquiry.inquiryType)}</strong>. Our team is preparing a customized quotation and availability details for you.
+            Thank you for your interest in <strong>${storeName}</strong>! We've received your request for <strong>${escapeHtml(inquiry.inquiryType)}</strong>. Our team is preparing a customized quotation and checking availability for you.
           </p>
 
           <div class="info-box">
@@ -399,7 +399,7 @@ export async function sendInquiryConfirmationEmail(inquiry, storeConfig = {}) {
           </div>
 
           <div style="text-align: center;">
-            <p style="font-size: 13px; color: #777777; margin-bottom: 8px;">Want instant discussion or custom samples?</p>
+            <p style="font-size: 13px; color: #777777; margin-bottom: 8px;">Want to chat right away or request custom samples?</p>
             <a href="https://wa.me/${whatsapp}?text=Hi%20${encodeURIComponent(storeConfig.name || 'Nakoda Imitation')}!%20I%20have%20inquiry%20reference%20${inquiry.id}" class="btn">
               💬 Discuss on WhatsApp
             </a>
@@ -430,7 +430,7 @@ export async function sendAdminInquiryNotification(inquiry, storeConfig = {}) {
       
       <div style="background: white; padding: 16px; border-radius: 14px; border: 1px solid #E3DFD5; margin: 16px 0;">
         <p style="margin: 4px 0;"><strong>Inquiry Type:</strong> ${escapeHtml(inquiry.inquiryType)}</p>
-        <p style="margin: 4px 0;"><strong>Customer:</strong> ${escapeHtml(inquiry.customerName)} (${escapeHtml(inquiry.customerPhone || 'No Phone')})</p>
+        <p style="margin: 4px 0;"><strong>Customer:</strong> ${escapeHtml(inquiry.customerName)} (${escapeHtml(inquiry.customerPhone || 'No phone')})</p>
         <p style="margin: 4px 0;"><strong>Email:</strong> ${escapeHtml(inquiry.customerEmail)}</p>
         ${inquiry.companyName ? `<p style="margin: 4px 0;"><strong>Company:</strong> ${escapeHtml(inquiry.companyName)}</p>` : ''}
         ${inquiry.productName ? `<p style="margin: 4px 0;"><strong>Product:</strong> ${escapeHtml(inquiry.productName)}</p>` : ''}
@@ -440,7 +440,7 @@ export async function sendAdminInquiryNotification(inquiry, storeConfig = {}) {
         ${inquiry.notes ? `<p style="margin: 8px 0 0; color: #4B5563;"><strong>Requirements:</strong><br/>${escapeHtml(inquiry.notes)}</p>` : ''}
       </div>
 
-      <p style="font-size: 12px; color: #8E8EA0;">Manage this inquiry in your Admin Portal under Inquiries.</p>
+      <p style="font-size: 12px; color: #8E8EA0;">Manage this inquiry in your Admin Dashboard under Inquiries.</p>
     </div>
   `;
 
@@ -456,7 +456,7 @@ export async function sendTestEmail(targetEmail) {
   const html = `
     <div style="font-family: sans-serif; max-width: 500px; margin: 0 auto; padding: 24px; background: #F0FDF4; border-radius: 20px; border: 1px solid #BBF7D0; text-align: center;">
       <h2 style="color: #059669; margin-top: 0;">✓ SMTP Email Configuration Working!</h2>
-      <p style="font-size: 14px; color: #15152A;">This test email confirms that your SMTP server connection in Nakoda Imitation is functioning properly.</p>
+      <p style="font-size: 14px; color: #15152A;">This test email confirms that your SMTP server connection for Nakoda Imitation is functioning properly.</p>
       <p style="font-size: 12px; color: #8E8EA0; margin-top: 16px;">Timestamp: ${new Date().toLocaleString()}</p>
     </div>
   `;

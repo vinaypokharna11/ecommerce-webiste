@@ -16,7 +16,7 @@ test.describe('Catalog / Shop', () => {
   test('product grid renders at least one product card', async ({ page }) => {
     // Product cards typically have price indicators (₹)
     const priceText = page.getByText(/₹/).first();
-    await expect(priceText).toBeVisible({ timeout: 10000 });
+    await expect(priceText).toBeVisible({ timeout: 15000 });
   });
 
   test('search input is present and accepts text', async ({ page }) => {

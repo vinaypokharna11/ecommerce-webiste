@@ -103,7 +103,7 @@ export function SignupForm({
           <div className="w-5 h-5 border-2 border-[#171717] border-t-transparent rounded-full animate-spin" />
         ) : (
           <>
-            <span>Create My Account</span>
+            <span>Create Account</span>
             <Sparkles className="w-4 h-4" />
           </>
         )}

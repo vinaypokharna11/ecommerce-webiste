@@ -43,7 +43,7 @@ export const FloatingCartBar = ({
               </div>
               <div className="min-w-0">
                 <span className="text-[10px] sm:text-[11px] font-sans font-semibold text-[#86868B] block leading-tight truncate">
-                  {totalCount} {totalCount === 1 ? 'Item in Bag' : 'Items in Bag'}
+                  {totalCount} {totalCount === 1 ? 'Item in Cart' : 'Items in Cart'}
                 </span>
                 <span className="text-xs sm:text-sm font-sans font-bold text-[#1D1D1F] truncate block">
                   {formatPrice(totalAmount, STORE_CONFIG.currency)}
@@ -51,12 +51,12 @@ export const FloatingCartBar = ({
               </div>
             </div>
 
-            {/* Right: View Bag Button */}
+            {/* Right: View Cart Button */}
             <button
               onClick={onOpenCartModal}
               className="px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-[#1D1D1F] hover:bg-black text-white font-medium text-xs font-sans tracking-wide flex items-center gap-1.5 sm:gap-2 shadow-xs active:scale-95 transition-all cursor-pointer shrink-0"
             >
-              <span>View Bag</span>
+              <span>View Cart</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
 

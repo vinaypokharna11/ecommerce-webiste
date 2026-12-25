@@ -39,8 +39,12 @@ test.describe('End-to-End Audit Regression Suite', () => {
     const wrapperBg = await page.locator('body > div').first().evaluate((el) => getComputedStyle(el).backgroundColor);
     expect(wrapperBg).not.toBe('rgb(10, 8, 4)');
 
-    // Verify Direct Contact Details email link and primary Submit Support Message button styling
-    await expect(page.locator('a[href^="mailto:"]').first()).toBeVisible({ timeout: 8000 });
+    // No personal hardcoded email leaked in storefront UI
+    const pageText = await page.locator('body').innerText();
+    expect(pageText.toLowerCase()).not.toContain('vinaypokharna36@gmail.com');
+
+    // Verify WhatsApp link and primary Submit Support Message button styling
+    await expect(page.locator('a[href*="wa.me"]').first()).toBeVisible({ timeout: 8000 });
     const submitBtn = page.getByRole('button', { name: /Submit Support Message/i }).first();
     await expect(submitBtn).toBeVisible({ timeout: 8000 });
     const btnBg = await submitBtn.evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -56,6 +60,13 @@ test.describe('End-to-End Audit Regression Suite', () => {
 
     const bodyText = await page.locator('body').innerText();
     expect(bodyText.toLowerCase()).not.toContain('vinaypokharna36@gmail.com');
+
+    // Recent Orders accordion should be closed by default and toggle open on click
+    const ordersToggle = page.getByRole('button', { name: /Recent Orders/i }).first();
+    await expect(ordersToggle).toBeVisible({ timeout: 8000 });
+    await expect(ordersToggle).toHaveAttribute('aria-expanded', 'false');
+    await ordersToggle.click();
+    await expect(ordersToggle).toHaveAttribute('aria-expanded', 'true');
   });
 
   test('category coupon validation rejects empty-category items and respects real categories', async ({ request }) => {
@@ -141,6 +152,40 @@ test.describe('End-to-End Audit Regression Suite', () => {
         });
         expect(overflow, `Horizontal overflow at ${vp.width}px on ${route}`).toBeLessThanOrEqual(2);
       }
+    }
+  });
+
+  test('storefront shows DB-only categories, removes seed phone/SKU/empty-review copy, and shows only available sizes', async ({ page, request }) => {
+    const catRes = await request.get('/api/categories');
+    expect(catRes.ok()).toBe(true);
+    const catData = await catRes.json();
+    const dbCategoryNames = (catData.categories || []).map((c) => c.name);
+
+    await page.goto('/', { waitUntil: 'domcontentloaded' });
+    await page.waitForSelector('#navbar-brand-logo:not(.opacity-0)', { timeout: 10000 }).catch(() => {});
+    const homeText = await page.locator('body').innerText();
+    expect(homeText).not.toContain('+91 98765 43210');
+
+    await page.goto('/?tab=catalog', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(1000);
+    // Crossed-out unavailable size pills must not render anywhere in catalog
+    await expect(page.locator('#catalog-grid button.line-through')).toHaveCount(0);
+    for (const name of dbCategoryNames) {
+      if (name) {
+        await expect(page.getByText(name).first()).toBeVisible({ timeout: 8000 });
+      }
+    }
+
+    const prodRes = await request.get('/api/products');
+    const prodJson = await prodRes.json();
+    const products = prodJson.products || [];
+    const targetProduct = products.find((p) => !p.sku && !(Number(p.reviews) > 0)) || products.find((p) => !p.sku) || products[0];
+    if (targetProduct) {
+      await page.goto(`/product/${encodeURIComponent(targetProduct.slug || targetProduct.id)}`, { waitUntil: 'domcontentloaded' });
+      const pdpText = await page.locator('body').innerText();
+      expect(pdpText).not.toMatch(/SKU:\s*prod-/i);
+      expect(pdpText).not.toMatch(/no reviews yet|write the first review/i);
+      await expect(page.locator('nav[aria-label="Breadcrumb"]')).toHaveCount(0);
     }
   });
 });

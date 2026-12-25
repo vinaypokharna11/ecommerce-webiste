@@ -3,7 +3,7 @@ import { PackageX, ArrowLeft, Compass, Home } from 'lucide-react';
 
 export const metadata = {
   title: 'Product Not Found | Nakoda Imitation',
-  description: 'This product link may be invalid, expired, or the item is no longer available.',
+  description: 'This product link may be invalid or expired, or the item may no longer be available.',
 };
 
 export default function ProductNotFound() {
@@ -37,7 +37,7 @@ export default function ProductNotFound() {
             Product Not Found
           </h1>
           <p className="text-xs sm:text-sm text-[#6E6E73] max-w-sm mx-auto mb-7 leading-relaxed">
-            The product you are looking for may have been removed, archived, or the shared link may be incorrect.
+            The product you are looking for may have been removed or archived, or the shared link may be incorrect.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -60,7 +60,7 @@ export default function ProductNotFound() {
       </main>
 
       <footer className="py-6 text-center text-xs text-[#86868B] border-t border-black/[0.05]">
-        © 2026 Nakoda Imitation. All rights reserved.
+        © {new Date().getFullYear()} Nakoda Imitation. All rights reserved.
       </footer>
     </div>
   );

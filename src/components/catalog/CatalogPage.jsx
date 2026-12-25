@@ -1,13 +1,11 @@
 'use client';
 
 import React, { useState, useMemo, useEffect, useRef } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   SlidersHorizontal, 
   ChevronDown, 
-  ChevronRight, 
   X, 
   ShoppingBag,
   Search,
@@ -17,14 +15,13 @@ import { useCatalog } from '@/context/CatalogContext';
 import { ProductCard } from '@/components/product/ProductCard';
 import { FilterDrawer } from '@/components/product/FilterDrawer';
 import { QuickViewModal } from '@/components/common/QuickViewModal';
-import { CATALOG_CATEGORIES } from '@/data/constants';
 import { createProductWhatsAppUrl } from '@/utils/whatsapp';
 
 export const SORT_OPTIONS = [
   { id: 'featured', label: 'Featured', prefix: 'Sort: ' },
   { id: 'popular', label: 'Popularity', prefix: 'Sort: ' },
-  { id: 'price-low', label: 'Price: Low to High', prefix: 'Price: ' },
-  { id: 'price-high', label: 'Price: High to Low', prefix: 'Price: ' },
+  { id: 'price-low', label: 'Price: Low to High', prefix: 'Sort: ' },
+  { id: 'price-high', label: 'Price: High to Low', prefix: 'Sort: ' },
   { id: 'discount', label: 'Highest Discount', prefix: 'Discount: ' },
   { id: 'rating', label: 'Top Rated', prefix: 'Rating: ' },
   { id: 'newest', label: 'New Arrivals', prefix: 'Sort: ' },
@@ -43,7 +40,7 @@ export const CatalogPage = ({
   onNotify,
 }) => {
   const router = useRouter();
-  const { products, storefrontCategories } = useCatalog();
+  const { products, storefrontCategories, isCatalogLoading } = useCatalog();
   const [selectedCategory, setSelectedCategory] = useState(initialCategory || 'all');
   const [searchQuery, setSearchQuery] = useState('');
   const [sortBy, setSortBy] = useState('featured');
@@ -116,10 +113,8 @@ export const CatalogPage = ({
     window.open(url, '_blank');
   };
 
-  // Active categories list
-  const activeCategories = (storefrontCategories && storefrontCategories.length > 0)
-    ? storefrontCategories
-    : CATALOG_CATEGORIES;
+  // Active categories list strictly from database
+  const activeCategories = Array.isArray(storefrontCategories) ? storefrontCategories : [];
 
   const currentCategoryObj = activeCategories.find((c) => c.id.toLowerCase() === selectedCategory.toLowerCase());
   const categoryDisplayName = currentCategoryObj ? currentCategoryObj.name : (selectedCategory === 'all' ? 'All Products' : selectedCategory);
@@ -228,67 +223,67 @@ export const CatalogPage = ({
 
   return (
     <div id="catalog-grid" className="w-full min-h-screen bg-[#F6F5F0] text-[#1D1D1F]">
-      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-6 sm:pt-10 pb-24">
-        
-        {/* ── 1. Breadcrumbs ── */}
-        <nav aria-label="Breadcrumb" className="mb-4">
-          <ol className="flex items-center gap-1.5 text-xs text-[#86868B] font-sans">
-            <li>
-              <Link href="/" className="hover:text-[#1D1D1F] transition-colors">
-                Home
-              </Link>
-            </li>
-            <li>
-              <ChevronRight className="w-3 h-3 text-[#C7C7CC]" />
-            </li>
-            <li>
-              <button 
-                type="button" 
-                onClick={handleResetFilters} 
-                className="hover:text-[#1D1D1F] transition-colors cursor-pointer"
-              >
-                Catalog
-              </button>
-            </li>
-            {selectedCategory !== 'all' && (
-              <>
-                <li>
-                  <ChevronRight className="w-3 h-3 text-[#C7C7CC]" />
-                </li>
-                <li className="text-[#1D1D1F] font-medium capitalize truncate max-w-[200px]">
-                  {categoryDisplayName}
-                </li>
-              </>
-            )}
-          </ol>
-        </nav>
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 pt-5 sm:pt-8 pb-20">
+        <h1 className="sr-only">{categoryDisplayName}</h1>
 
-        {/* ── 2. Category Title & Search Bar Header ── */}
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 sm:mb-8 pb-5 border-b border-black/[0.06]">
-          <div>
-            <h1 className="text-xl sm:text-2xl lg:text-3xl font-bold text-[#1D1D1F] font-sans tracking-tight">
-              {categoryDisplayName}
-            </h1>
-            <p className="text-xs sm:text-sm text-[#86868B] font-sans mt-1">
-              Curated collection of everyday essentials, jewelry and accessories
-            </p>
+        {/* ── Category Pills + Search Bar Toolbar ── */}
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 mb-4 sm:mb-5">
+          {/* Category Horizontal Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 touch-pan-x min-w-0 md:flex-1 order-2 md:order-1">
+            <button
+              onClick={() => handleCategorySelect('all')}
+              className={`px-4 py-2 text-xs sm:text-sm rounded-full whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                selectedCategory === 'all'
+                  ? 'bg-[#1D1D1F] text-white font-semibold shadow-xs'
+                  : 'bg-white text-[#1D1D1F] hover:bg-[#EAEAEA] border border-black/[0.06]'
+              }`}
+            >
+              All Products
+            </button>
+            {isCatalogLoading && activeCategories.filter((c) => c.id !== 'all').length === 0 ? (
+              [1, 2, 3, 4].map((skeleton) => (
+                <div
+                  key={`cat-skel-${skeleton}`}
+                  className="h-9 w-24 rounded-full bg-black/[0.06] animate-pulse shrink-0"
+                  aria-hidden="true"
+                />
+              ))
+            ) : (
+              activeCategories.filter((c) => c.id !== 'all').map((cat) => {
+                const isSelected = selectedCategory.toLowerCase() === cat.id.toLowerCase();
+                return (
+                  <button
+                    key={cat.id}
+                    onClick={() => handleCategorySelect(cat.id)}
+                    className={`px-4 py-2 text-xs sm:text-sm rounded-full whitespace-nowrap shrink-0 transition-all duration-200 cursor-pointer ${
+                      isSelected
+                        ? 'bg-[#1D1D1F] text-white font-semibold shadow-xs'
+                        : 'bg-white text-[#1D1D1F] hover:bg-[#EAEAEA] border border-black/[0.06]'
+                    }`}
+                  >
+                    {cat.name}
+                  </button>
+                );
+              })
+            )}
           </div>
 
           {/* Search Input */}
-          <div className="relative w-full md:w-80">
+          <div className="relative w-full md:w-72 lg:w-80 shrink-0 order-1 md:order-2">
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="What are you looking for?"
-              className="w-full pl-9 pr-8 py-2.5 bg-white border border-black/[0.08] rounded-full text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]/20 shadow-2xs transition-all"
+              className="w-full pl-9 pr-8 py-2 bg-white border border-black/[0.08] rounded-full text-xs sm:text-sm text-[#1D1D1F] placeholder:text-[#86868B] focus:outline-none focus:ring-2 focus:ring-[#1D1D1F]/20 shadow-2xs transition-all"
             />
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#86868B] pointer-events-none" />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-black"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#86868B] hover:text-black cursor-pointer"
+                aria-label="Clear search"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -296,38 +291,8 @@ export const CatalogPage = ({
           </div>
         </div>
 
-        {/* ── 3. Category Horizontal Pills ── */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-3 mb-6 touch-pan-x">
-          <button
-            onClick={() => handleCategorySelect('all')}
-            className={`px-4 py-2 text-xs sm:text-sm rounded-full whitespace-nowrap transition-all duration-200 cursor-pointer ${
-              selectedCategory === 'all'
-                ? 'bg-[#1D1D1F] text-white font-semibold shadow-xs'
-                : 'bg-white text-[#1D1D1F] hover:bg-[#EAEAEA] border border-black/[0.06]'
-            }`}
-          >
-            All Products
-          </button>
-          {activeCategories.filter(c => c.id !== 'all').map((cat) => {
-            const isSelected = selectedCategory.toLowerCase() === cat.id.toLowerCase();
-            return (
-              <button
-                key={cat.id}
-                onClick={() => handleCategorySelect(cat.id)}
-                className={`px-4 py-2 text-xs sm:text-sm rounded-full whitespace-nowrap transition-all duration-200 cursor-pointer ${
-                  isSelected
-                    ? 'bg-[#1D1D1F] text-white font-semibold shadow-xs'
-                    : 'bg-white text-[#1D1D1F] hover:bg-[#EAEAEA] border border-black/[0.06]'
-                }`}
-              >
-                {cat.name}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* ── 4. Filter and Sort Control Bar ── */}
-        <div className="flex items-center justify-between gap-4 mb-6 pb-4 border-b border-black/[0.06] flex-wrap">
+        {/* ── Filter and Sort Control Bar ── */}
+        <div className="flex items-center justify-between gap-4 mb-5 pb-3.5 border-b border-black/[0.06] flex-wrap">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -378,7 +343,7 @@ export const CatalogPage = ({
           {/* Right: Product Count & Sort */}
           <div className="flex items-center gap-3 ml-auto">
             <span className="text-xs text-[#86868B] font-normal hidden sm:inline">
-              Showing <strong className="text-[#1D1D1F] font-semibold">{filteredProducts.length}</strong> products
+              Showing <strong className="text-[#1D1D1F] font-semibold">{filteredProducts.length}</strong> {filteredProducts.length === 1 ? 'product' : 'products'}
             </span>
 
             {/* Custom Interactive Sort Dropdown */}
@@ -537,7 +502,7 @@ export const CatalogPage = ({
               No products found
             </h3>
             <p className="text-xs text-[#86868B] mb-6">
-              Try adjusting your search query or reset category filters.
+              Try adjusting your search query or resetting your category filters.
             </p>
             <button
               onClick={handleResetFilters}

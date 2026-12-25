@@ -24,7 +24,7 @@ test.describe('Real-Time Inventory & Stock Synchronization', () => {
     await loginAsAdmin(page);
 
     // Verify sidebar navigation items
-    const productsNav = page.locator('aside button').filter({ hasText: /Products Catalog/i }).first();
+    const productsNav = page.locator('aside button').filter({ hasText: /Product Catalog/i }).first();
     const inventoryNav = page.locator('aside button').filter({ hasText: /Inventory & Stock/i }).first();
 
     await expect(productsNav).toBeVisible({ timeout: 10000 });

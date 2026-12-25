@@ -56,7 +56,7 @@ export async function POST(request) {
     }
 
     if (!Array.isArray(body.items) || body.items.length === 0) {
-      return NextResponse.json({ success: false, error: 'Order must contain at least one product item.' }, { status: 400 });
+      return NextResponse.json({ success: false, error: 'Order must contain at least one item.' }, { status: 400 });
     }
 
     if (!body.customerName || typeof body.customerName !== 'string' || !body.customerName.trim()) {

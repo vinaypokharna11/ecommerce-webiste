@@ -60,7 +60,7 @@ export const AdminDashboard = ({ onNavigate, onOpenAddProduct }) => {
     {
       title: 'Live Offers & Deals',
       value: catalogStats.activeOffersCount,
-      subtitle: `${offers.filter(o => o.popular).length} high priority deals`,
+      subtitle: `${offers.filter(o => o.popular).length} high-priority deals`,
       icon: Tag,
       bgLight: 'bg-[#FFFBEB]',
       textColor: 'text-[#D97706]',
@@ -76,7 +76,7 @@ export const AdminDashboard = ({ onNavigate, onOpenAddProduct }) => {
       action: () => onNavigate('featured'),
     },
     {
-      title: 'Stock Attention',
+      title: 'Stock Alerts',
       value: catalogStats.lowStockCount + catalogStats.outOfStockCount,
       subtitle: `${catalogStats.outOfStockCount} out of stock, ${catalogStats.lowStockCount} low`,
       icon: AlertTriangle,
@@ -176,7 +176,7 @@ export const AdminDashboard = ({ onNavigate, onOpenAddProduct }) => {
                         {c.name}
                       </span>
                       <span className="font-semibold text-[#777777]">
-                        {count} items ({percentage}%)
+                        {count} {count === 1 ? 'item' : 'items'} ({percentage}%)
                       </span>
                     </div>
                     <div className="w-full h-2 rounded-full bg-[#EEEEEC] overflow-hidden">

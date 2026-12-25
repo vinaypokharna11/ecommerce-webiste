@@ -120,7 +120,7 @@ test.describe('Admin Panel', () => {
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
-    const productsNav = page.getByText('Products Catalog').first();
+    const productsNav = page.getByText('Product Catalog').first();
     await expect(productsNav).toBeVisible({ timeout: 8000 });
   });
 
@@ -133,8 +133,8 @@ test.describe('Admin Panel', () => {
     await page.waitForLoadState('domcontentloaded');
     await page.waitForTimeout(3000);
 
-    // Click Products Catalog in nav
-    const productsNavBtn = page.getByText('Products Catalog').first();
+    // Click Product Catalog in nav
+    const productsNavBtn = page.getByText('Product Catalog').first();
     if (await productsNavBtn.isVisible({ timeout: 5000 }).catch(() => false)) {
       await productsNavBtn.click();
       await page.waitForTimeout(1500);

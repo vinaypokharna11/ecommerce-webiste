@@ -70,7 +70,8 @@ test.describe('Product Detail Page (PDP) End-to-End', () => {
     const zoomBtn = page.getByRole('button', { name: /Open full-screen product gallery/i }).first();
     await expect(zoomBtn).toBeVisible();
     await zoomBtn.click();
-    const lightbox = page.getByRole('dialog', { name: new RegExp(prod.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i') });
+    const namePattern = prod.name.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s+');
+    const lightbox = page.getByRole('dialog', { name: new RegExp(namePattern, 'i') });
     await expect(lightbox).toBeVisible({ timeout: 5000 });
     await page.keyboard.press('Escape');
     await expect(lightbox).not.toBeVisible();
@@ -179,5 +180,35 @@ test.describe('Product Detail Page (PDP) End-to-End', () => {
     await page.keyboard.press('Escape');
     await expect(dialog).not.toBeVisible({ timeout: 5000 });
     expect(consoleErrors).toEqual([]);
+  });
+
+  test('displays only available sizes and shows exact stock count (< 5) when clicking plus', async ({ page, request }) => {
+    const res = await request.get('/api/products');
+    expect(res.ok()).toBe(true);
+    const json = await res.json();
+    const list = (json.products || []).filter((p) => p && !p.isDeleted && p.status !== 'inactive' && p.status !== 'archived');
+
+    // 1) Verify catalog cards and PDP never render unavailable crossed-out sizes
+    await page.goto('/?tab=catalog', { waitUntil: 'load' });
+    await page.waitForSelector('#catalog-grid article', { timeout: 15000 });
+    expect(await page.locator('#catalog-grid article button[aria-label*="unavailable"]').count()).toBe(0);
+
+    const sizedProd = list.find((p) => Array.isArray(p.sizes) && p.sizes.length > 0 && p.stockStatus !== 'out_of_stock' && (p.stockCount ?? 1) > 0);
+    if (sizedProd) {
+      await page.goto(`/product/${encodeURIComponent(sizedProd.id)}`, { waitUntil: 'load' });
+      await expect(page.locator('h1').first()).toBeVisible({ timeout: 15000 });
+      expect(await page.locator('button[aria-label*="unavailable"]').count()).toBe(0);
+      expect(await page.locator('button[aria-label^="Select size "]').count()).toBe(sizedProd.sizes.length);
+    }
+
+    // 2) If any live product has stockCount in 1..4, verify clicking '+' reveals exact remaining count
+    const lowProd = list.find((p) => typeof p.stockCount === 'number' && p.stockCount > 0 && p.stockCount < 5 && p.stockStatus !== 'out_of_stock');
+    if (lowProd) {
+      await page.goto(`/product/${encodeURIComponent(lowProd.id)}`, { waitUntil: 'load' });
+      const incBtn = page.getByRole('button', { name: 'Increase quantity' }).first();
+      await expect(incBtn).toBeVisible({ timeout: 15000 });
+      await incBtn.click();
+      await expect(page.getByText(new RegExp(`Only ${lowProd.stockCount} products? left in stock`, 'i')).first()).toBeVisible({ timeout: 5000 });
+    }
   });
 });

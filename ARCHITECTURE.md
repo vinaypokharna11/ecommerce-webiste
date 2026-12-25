@@ -44,7 +44,7 @@ src/
 │   ├── cart/ & wishlist/   ← Direct `/cart` and `/wishlist` routes
 │   ├── login/ & signup/    ← Customer authentication pages
 │   ├── profile/            ← Customer account, addresses, orders & chat
-│   ├── contact/ & inquire/ ← Store support, bulk inquiry & WhatsApp contact pages
+│   ├── contact/ & privacy-policy/ ← Contact form (DPDP consent), Privacy Policy & FAQ
 │   ├── admin/              ← Admin Portal (`/admin`, `/admin/login`)
 │   │
 │   └── api/                ← SERVER REST API ENDPOINTS (JSON responses)
@@ -91,7 +91,7 @@ src/
 │   ├── Product.js          ├── Category.js         ├── Offer.js           ├── CouponUsage.js
 │   ├── Order.js            ├── Cart.js             ├── Wishlist.js        ├── Review.js
 │   ├── User.js             ├── StoreConfig.js      ├── ExploreCollection.js ├── Migration.js
-│   ├── Inquiry.js          ├── ContactMessage.js   ├── Conversation.js    └── Message.js
+│   ├── Inquiry.js          ├── ContactMessage.js   ├── ContactConsent.js  ├── Conversation.js    └── Message.js
 │
 ├── lib/                    ← SERVER UTILITIES, DATABASE & SECURITY
 │   ├── mongodb.js          ← MongoDB Atlas connection pool + Windows SRV DNS resolver & offline timeout guard
@@ -105,7 +105,7 @@ src/
 │   ├── rateLimit.js        ← Endpoint rate limiting
 │   ├── events.js           ← Real-time event broadcaster
 │   ├── uploadClient.js     ← Client-side image upload helper
-│   └── validations/        ← Zod schemas (`auth.js`)
+│   └── validations/        ← Zod schemas (`auth.js`, `contact.js`)
 │
 ├── services/               ← FRONTEND API CLIENT HELPERS
 │   ├── apiClient.js        ← Base fetch wrapper with error handling

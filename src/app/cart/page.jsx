@@ -1,8 +1,8 @@
 import { redirect } from 'next/navigation';
 
 export const metadata = {
-  title: 'Shopping Bag & Checkout — Nakoda Imitation',
-  description: 'View your cart items, apply discount coupons, and complete instant WhatsApp checkout at Nakoda Imitation.',
+  title: 'Shopping Cart & Checkout — Nakoda Imitation',
+  description: 'View items in your cart, apply discount coupons, and complete instant WhatsApp checkout at Nakoda Imitation.',
 };
 
 export default function CartRoutePage() {

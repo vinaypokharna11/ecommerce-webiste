@@ -54,7 +54,7 @@ export function getStockStatusLabel(statusOrCount) {
  */
 export function evaluateProductPurchasability(product, requestedQty = 1) {
   if (!product) {
-    return { purchasable: false, reason: 'Product does not exist', availableStock: 0 };
+    return { purchasable: false, reason: 'Product not found', availableStock: 0 };
   }
 
   if (product.isDeleted === true || product.status === 'deleted') {
